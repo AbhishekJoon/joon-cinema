@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watch Free | Movie Catalog</title>
+  <link rel="stylesheet" href="watch-free.css">
+  <script type="module" src="watch-free.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="back-link">← Home</a>
+    <a href="#catalog" class="brand">Watch Free</a>
+    <span class="region">India</span>
+  </header>
+  <main id="catalog">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Find a free movie</h1>
+      <p>Browse full films you can watch for free in India. Some providers show ads.</p>
+      <div class="tools">
+        <label>Search movies <input type="search" id="search" placeholder="Movie title" autocomplete="off"></label>
+        <label>Featured provider
+          <select id="provider">
+            <option value="">All providers</option>
+          </select>
+        </label>
+      </div>
+    </section>
+    <section class="catalog-section" aria-labelledby="results-title">
+      <div class="section-heading">
+        <h2 id="results-title">Featured movies</h2>
+        <p id="results-status" role="status"></p>
+      </div>
+      <div id="movie-list" class="movies"></div>
+      <p id="empty" hidden>Try a different title, language, or provider.</p>
+      <a id="google" hidden target="_blank" rel="noopener noreferrer">Search Google</a>
+    </section>
+    <section class="catalog-section" aria-labelledby="streaming-title">
+      <div class="section-heading">
+        <h2 id="streaming-title">More free movies in India</h2>
+        <a href="https://www.justwatch.com/in/movies?monetization_types=free,ads" target="_blank" rel="noopener noreferrer">Browse on JustWatch</a>
+      </div>
+      <details id="settings">
+        <summary>Connect live listings</summary>
+        <p>Use your own TMDB API Read Access Token. This tab remembers it for the session and sends it only to TMDB.</p>
+        <form id="connect">
+          <label for="token">TMDB API Read Access Token</label>
+          <div class="connection-input">
+            <input type="password" id="token" autocomplete="off" required>
+            <button class="action" type="submit">Connect</button>
+            <button class="secondary" id="disconnect" type="button" hidden>Disconnect</button>
+          </div>
+        </form>
+        <p><a href="https://developer.themoviedb.org/docs/getting-started" target="_blank" rel="noopener noreferrer">Get a TMDB token</a></p>
+      </details>
+      <p id="live-status" role="status"></p>
+      <div id="live-list" class="movies"></div>
+      <button id="more" class="secondary" type="button" hidden>Load more</button>
+    </section>
+    <footer>
+      <p>Streaming availability changes and varies by region.</p>
+      <div id="credits" hidden>
+        <img alt="TMDB" width="70" src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-3c31af5fea192de8d5205c583d9a2cb6f2aa4f73a1805ab15552cc5502704a55.svg">
+        <p>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data by <a href="https://www.justwatch.com/in">JustWatch</a>.</p>
+      </div>
+    </footer>
+  </main>
+  <dialog id="player" aria-labelledby="player-title">
+    <header class="player-header">
+      <h2 id="player-title"></h2>
+      <form method="dialog"><button class="secondary" aria-label="Close player">Close</button></form>
+    </header>
+    <div id="playback"></div>
+    <div class="player-footer"><a id="player-source" target="_blank" rel="noopener noreferrer">Open on YouTube</a></div>
+  </dialog>
+  <template id="movie-template">
+    <article class="movie">
+      <div class="art"><img alt="" loading="lazy"></div>
+      <div class="movie-body">
+        <h3></h3>
+        <p class="movie-info"></p>
+        <div class="movie-actions"></div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
