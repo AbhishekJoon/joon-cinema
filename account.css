@@ -1,0 +1,125 @@
+.sign-in-body {
+  min-height: 100vh;
+  background:
+    linear-gradient(#0b0b0f9c, #0b0b0fe0),
+    url("images/Gemini_1.png") center / cover fixed;
+}
+.sign-in-body .infonav {
+  min-height: 92px;
+  padding: 24px var(--page-inset);
+  display: flex;
+  align-items: center;
+}
+.sign-in-body .infonav img {
+  display: block;
+  width: var(--logo-width);
+  height: auto;
+  padding: 0;
+}
+.sign-in-body .infomain {
+  width: min(460px, calc(100% - 2 * var(--page-gutter)));
+  min-height: 470px;
+  margin: 36px auto 80px;
+  padding: 42px;
+  background: #111116f2;
+  border: 1px solid #35353f;
+  border-radius: var(--radius-card);
+}
+.sign-in-body .infoHeading {
+  margin: 0 0 14px;
+  padding: 0;
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.sign-in-body .infoHeading2 {
+  margin: 0 0 28px;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.7;
+  font-weight: 400;
+}
+.sign-in-body label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.sign-in-body .infomain input {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--color-text);
+  background: #202027;
+  border: 1px solid #70707e;
+  border-radius: var(--radius-control);
+  font-size: 16px;
+}
+.sign-in-body .infomain button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  margin: 20px 0 24px;
+  padding: 14px 18px;
+  color: #fff;
+  background: var(--color-red);
+  border: 1px solid var(--color-red);
+  border-radius: var(--radius-control);
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.sign-in-body .infomain button:hover {
+  background: var(--color-red-hover);
+  border-color: var(--color-red-hover);
+}
+.sign-in-body a {
+  color: var(--color-text);
+}
+.demo-note {
+  margin: 28px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.sign-in-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 14px;
+  text-underline-offset: 4px;
+}
+#sign-in-error {
+  margin: 12px 0 0;
+  color: #ffb4bc;
+  font-size: 13px;
+  line-height: 1.6;
+}
+@media (max-width: 600px) {
+  .sign-in-body {
+    background: var(--color-background);
+  }
+  .sign-in-body .infonav {
+    min-height: 80px;
+    padding: 20px var(--page-gutter);
+  }
+  .sign-in-body .infomain {
+    width: calc(100% - 2 * var(--page-gutter));
+    min-height: auto;
+    margin: 28px auto 48px;
+    padding: 28px 24px;
+  }
+  .sign-in-body .infoHeading {
+    font-size: 30px;
+  }
+}
+@media (max-width: 380px) {
+  .sign-in-body .infomain {
+    padding: 26px 20px;
+  }
+}

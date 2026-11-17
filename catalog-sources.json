@@ -1,0 +1,45 @@
+{
+  "target": 1000,
+  "viewingCountries": ["IN"],
+  "originalLanguageBuckets": [
+    "en",
+    "hi",
+    "ko",
+    "ja",
+    "fr",
+    "de",
+    "es",
+    "it",
+    "ru",
+    null
+  ],
+  "maxDiscoveryPages": 200,
+  "maxPlaylistPages": 100,
+  "youtubeSources": [
+    {
+      "id": "shemaroo",
+      "handle": "@shemaroomovies",
+      "evidenceUrl": "https://www.youtube.com/@shemaroomovies/about",
+      "playlistTitlePattern": "full.*movie|movie.*full",
+      "fullFilmDeclaration": true
+    },
+    {
+      "id": "kofa",
+      "handle": "@KoreanFilm",
+      "channelId": "UCvH6u_Qzn5RQdz9W198umDw",
+      "evidenceUrl": "https://eng.koreafilm.or.kr/main",
+      "playlistTitlePattern": ".*",
+      "fullFilmDeclaration": true
+    },
+    {
+      "id": "mosfilm",
+      "handle": "@Mosfilm_eng",
+      "channelId": "UCm5U4zqpahzyNXBv5ZT51Jw",
+      "evidenceUrl": "https://mosfilm.ru/about/news/mosfilm-novyy-sayt-k-100-letiyu-kinostudii/",
+      "playlistTitlePattern": ".*",
+      "fullFilmDeclaration": true
+    }
+  ],
+  "minimumRating": 6.5,
+  "minimumVotes": 100
+}
