@@ -7,14 +7,14 @@ The existing static Netflix homepage links to **Watch Free**. This feature conti
 Install Node.js 22+ (24 recommended). From this checkout in PowerShell:
 
 ```powershell
-cd D:\Self\Projects\Spotify-Clone\Netflix-Clone
+cd D:\Self\Projects\Netflix-Clone
 npm.cmd ci
 npm.cmd run dev
 ```
 
 Open **http://127.0.0.1:8000/**, then **Watch Free**, or visit **http://127.0.0.1:8000/watch-free.html** directly. Keep the terminal open; Ctrl+C stops the server. If port 8000 is occupied, use `$env:PORT='8001'; npm.cmd run dev`. `HOST` optionally changes the default `127.0.0.1` bind address.
 
-The nested checkout keeps the earlier, unrelated Spotify-Clone working files untouched. If you clone this repository elsewhere, `cd` to that folder instead. You can also serve this static folder with `python -m http.server 8000` if Python is installed. Do not use `file://` because the catalog uses JavaScript modules.
+This checkout belongs in `D:\Self\Projects\Netflix-Clone`. If you clone this repository elsewhere, `cd` to that folder instead. You can also serve this static folder with `python -m http.server 8000` if Python is installed. Do not use `file://` because the catalog uses JavaScript modules.
 
 ## Search and viewing
 
