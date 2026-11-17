@@ -33,27 +33,36 @@ export class TmdbClient {
     this.cache.set(url.href, { at: Date.now(), data });
     return data;
   }
-  async page({ query = "", provider = "", page = 1, signal }) {
+  async page({
+    query = "",
+    provider = "",
+    page = 1,
+    signal,
+    region = "IN",
+    originalLanguage = "",
+    productionCountry = "",
+  }) {
     const search = parseSearch(query);
     const params = { page, include_adult: false, language: "en-IN" };
     let path = "/search/movie";
     if (search.title) {
       params.query = search.title;
-      params.region = "IN";
+      params.region = region;
       if (search.year) params.year = search.year;
     } else {
       path = "/discover/movie";
       Object.assign(params, {
-        watch_region: "IN",
+        watch_region: region,
         with_watch_monetization_types: "free|ads",
         include_video: false,
         sort_by: "popularity.desc",
       });
       if (search.year) params.primary_release_year = search.year;
+      if (originalLanguage) params.with_original_language = originalLanguage;
       if (provider) {
         const registry = await this.request(
           "/watch/providers/movie",
-          { watch_region: "IN" },
+          { watch_region: region },
           signal,
         );
         const ids = registry.results
@@ -76,9 +85,14 @@ export class TmdbClient {
       const batch = await Promise.allSettled(
         data.results.slice(index, index + 4).map(async (film) => {
           if (film.adult || film.video) return null;
+          const detail =
+            productionCountry || (originalLanguage && !film.original_language)
+              ? await this.request(`/movie/${film.id}`, {}, signal)
+              : {};
           return fromTmdb(
-            film,
+            { ...film, ...detail },
             await this.request(`/movie/${film.id}/watch/providers`, {}, signal),
+            region,
           );
         }),
       );

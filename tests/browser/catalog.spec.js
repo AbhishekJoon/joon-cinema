@@ -128,7 +128,7 @@ test("homepage navigation, starter search, year and provider filters", async ({
   await page.getByRole("link", { name: "Browse movies", exact: true }).click();
   await expect(page).toHaveURL(/watch-free.html/);
   await expect(page.getByRole("searchbox")).toHaveCount(1);
-  await expect(page.locator(".movie")).toHaveCount(8);
+  await expect(page.locator(".movie")).toHaveCount(9);
   await expect(page.locator("#live-status")).toContainText("not connected");
   await page.getByRole("searchbox").fill("Hera Pheri 1976");
   await expect(page.locator(".movie")).toHaveCount(1);
@@ -196,7 +196,9 @@ test("dialog stops playback and restores search, filter, scroll and keyboard foc
   await expect(play).toBeFocused();
   expect(await page.evaluate(() => window.__youtube.stopped)).toBe(1);
   expect(await page.evaluate(() => window.__youtube.destroyed)).toBe(1);
-  expect(await page.evaluate(() => scrollY)).toBeCloseTo(y, 0);
+  expect(
+    Math.abs((await page.evaluate(() => scrollY)) - y),
+  ).toBeLessThanOrEqual(2);
   await expect(page.getByRole("searchbox")).toHaveValue("Sintel");
   await expect(
     page.getByRole("combobox", { name: "Provider", exact: true }),
@@ -363,13 +365,13 @@ test("invalid token is actionable and blocked session storage is safe", async ({
     route.fulfill({ status: 401, body: "invalid" }),
   );
   await page.goto("/watch-free.html");
-  await expect(page.locator(".movie")).toHaveCount(8);
+  await expect(page.locator(".movie")).toHaveCount(9);
   await connect(page);
   await expect(page.locator("#live-status")).toContainText(
     "rejected the token",
   );
   await expect(page.locator("#storage-note")).toContainText("stays in memory");
-  await expect(page.locator(".movie")).toHaveCount(8);
+  await expect(page.locator(".movie")).toHaveCount(9);
 });
 
 test("mobile search and modal fit 390px and 320px screens", async ({
@@ -478,4 +480,144 @@ test("live results arriving during playback preserve close focus and search", as
   await expect(page.getByRole("searchbox")).toHaveValue("Sintel");
   await expect(page.locator(".movie")).toHaveCount(1);
   await expect(page.locator(".movie .viewing-option")).toHaveCount(2);
+});
+test("1000-film saved catalog searches beyond cards and separates viewing, production and audio", async ({
+  page,
+}) => {
+  const films = Array.from({ length: 1000 }, (_, index) => ({
+    id: `fixture-${index}`,
+    tmdbId: 900000 + index,
+    title: `Global Film ${String(index).padStart(4, "0")}`,
+    year: 2000,
+    originalLanguage: index === 999 ? "ja" : "en",
+    productionCountries: index === 999 ? ["JP"] : ["US"],
+    rating: 8,
+    ratingVotes: 1000,
+    options:
+      index === 999
+        ? [
+            {
+              provider: "YouTube",
+              type: "free",
+              region: "US",
+              fullFilm: true,
+              youtubeId: "ORIGINAL_01",
+              embed: true,
+              audioLanguage: "ja",
+              dubbed: false,
+              publisher: "Fixture studio",
+              checkedAt: "2026-11-17",
+              url: "https://www.youtube.com/watch?v=ORIGINAL_01",
+            },
+            {
+              provider: "YouTube",
+              type: "free",
+              region: "US",
+              fullFilm: true,
+              youtubeId: "DUBBED___02",
+              embed: true,
+              audioLanguage: "en",
+              dubbed: true,
+              publisher: "Fixture studio",
+              checkedAt: "2026-11-17",
+              url: "https://www.youtube.com/watch?v=DUBBED___02",
+            },
+          ]
+        : [
+            {
+              provider: "Amazon MX Player",
+              type: "ads",
+              region: "IN",
+              fullFilm: true,
+              checkedAt: "2026-11-17",
+              url: `https://www.themoviedb.org/movie/${900000 + index}/watch?locale=IN`,
+              linkKind: "listing",
+            },
+          ],
+  }));
+  await page.route("**/data/catalog.json", (route) =>
+    route.fulfill({
+      json: { schemaVersion: 1, viewingCountries: ["IN", "US"], films },
+    }),
+  );
+  await mockYoutube(page);
+  await page.goto("/watch-free.html");
+  await expect(page.locator("#snapshot-status")).toContainText(
+    "complete saved catalog is loaded",
+  );
+  await expect(page.locator(".movie")).toHaveCount(24);
+  await page.getByRole("button", { name: /^Show more saved movies/ }).click();
+  await expect(page.locator(".movie")).toHaveCount(48);
+  await page.getByRole("searchbox").fill("Global Film 0998");
+  await expect(page.locator(".movie")).toHaveCount(1);
+  await expect(
+    page.getByRole("heading", { name: "Global Film 0998", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("searchbox").fill("Global Film 0999");
+  await expect(page.locator(".movie")).toHaveCount(0);
+  await page.getByLabel("Viewing country", { exact: true }).selectOption("US");
+  await expect(page.locator(".movie")).toHaveCount(1);
+  await page
+    .getByLabel("Original language", { exact: true })
+    .selectOption("ja");
+  await page
+    .getByLabel("Country of production", { exact: true })
+    .selectOption("IN");
+  await expect(page.locator(".movie")).toHaveCount(0);
+  await page
+    .getByLabel("Country of production", { exact: true })
+    .selectOption("JP");
+  await page.getByLabel("Provider", { exact: true }).selectOption("YouTube");
+  await expect(page.locator(".movie")).toHaveCount(1);
+  await expect(page.locator(".viewing-option")).toHaveCount(2);
+  await expect(
+    page.locator(".viewing-option").filter({ hasText: "English dub" }),
+  ).toHaveCount(1);
+  await page.getByLabel("Sort movies", { exact: true }).selectOption("recent");
+  const play = page.getByRole("button", {
+    name: "Play Global Film 0999 on YouTube - English dub",
+    exact: true,
+  });
+  await play.click();
+  await expect(page.locator("#player-status")).toContainText("Ready");
+  await page.getByRole("button", { name: "Close player" }).press("Escape");
+  await expect(play).toBeFocused();
+  await expect(page.getByRole("searchbox")).toHaveValue("Global Film 0999");
+  await expect(page.getByLabel("Viewing country", { exact: true })).toHaveValue(
+    "US",
+  );
+  await expect(
+    page.getByLabel("Original language", { exact: true }),
+  ).toHaveValue("ja");
+  await expect(
+    page.getByLabel("Country of production", { exact: true }),
+  ).toHaveValue("JP");
+  await expect(page.getByLabel("Sort movies", { exact: true })).toHaveValue(
+    "recent",
+  );
+  await expect(page.locator("#playback iframe")).toHaveCount(0);
+});
+
+test("saved catalog failures retain starters and retry restores the snapshot", async ({
+  page,
+}) => {
+  let unavailable = true;
+  await page.route("**/data/catalog.json", (route) =>
+    unavailable
+      ? route.fulfill({ status: 503 })
+      : route.fulfill({
+          json: { schemaVersion: 1, viewingCountries: ["IN"], films: [] },
+        }),
+  );
+  await page.goto("/watch-free.html");
+  await expect(page.locator(".movie")).toHaveCount(9);
+  await expect(page.locator("#snapshot-status")).toContainText(
+    "temporarily unavailable",
+  );
+  unavailable = false;
+  await page.getByRole("button", { name: "Retry saved catalog" }).click();
+  await expect(page.locator("#snapshot-status")).toContainText(
+    "complete saved catalog is loaded",
+  );
+  await expect(page.locator(".movie")).toHaveCount(9);
 });

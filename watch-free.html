@@ -10,6 +10,7 @@
     />
     <title>Browse Movies | Netflix Clone</title>
     <link rel="icon" href="images/upperlogo.png" />
+    <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="watch-free.css" />
     <script type="module" src="watch-free.js"></script>
   </head>
@@ -93,11 +94,48 @@
           /></label>
           <label
             >Provider
-            <select id="provider">
+            <select id="provider" aria-label="Provider">
               <option value="">All providers</option>
             </select></label
           >
         </div>
+        <div class="catalog-filters">
+          <label
+            >Viewing country<select
+              id="viewing-country"
+              aria-label="Viewing country"
+            >
+              <option value="IN">India</option>
+            </select></label
+          >
+          <label
+            >Original language<select
+              id="original-language"
+              aria-label="Original language"
+            >
+              <option value="">All original languages</option>
+            </select></label
+          >
+          <label
+            >Country of production<select
+              id="production-country"
+              aria-label="Country of production"
+            >
+              <option value="">All production countries</option>
+            </select></label
+          >
+          <label
+            >Sort movies<select id="sort-by" aria-label="Sort movies">
+              <option value="rating">Highest TMDB rating</option>
+              <option value="recent">Recent YouTube uploads</option>
+              <option value="title">Title A-Z</option>
+            </select></label
+          >
+        </div>
+        <p class="filter-note">
+          Viewing country controls availability. Production country and original
+          language describe the film, not where you are watching.
+        </p>
         <div class="provider-chips" aria-label="Quick provider filters">
           <button type="button" data-provider="" aria-pressed="true">
             All providers</button
@@ -123,11 +161,19 @@
           <h2 id="results-title">Made for your watchlist</h2>
           <p id="results-status" role="status" aria-live="polite"></p>
         </div>
+        <p id="catalog-summary" role="status"></p>
+        <p id="snapshot-status" role="status"></p>
+        <button id="retry-catalog" class="secondary" type="button" hidden>
+          Retry saved catalog
+        </button>
         <p id="live-status" role="status" aria-live="polite"></p>
         <p id="withdrawn" hidden></p>
         <div id="movie-list" class="movies"></div>
         <p id="empty" hidden></p>
         <div class="pagination">
+          <button id="catalog-more" class="secondary" type="button" hidden>
+            Show more saved movies
+          </button>
           <button id="more" class="secondary" type="button" hidden>
             Load more</button
           ><button id="retry-live" class="secondary" type="button" hidden>
@@ -141,12 +187,21 @@
       <section class="catalog-section" aria-labelledby="streaming-title">
         <p class="section-kicker">MORE PLACES. MORE STORIES.</p>
         <h2 id="streaming-title">Bring your favorite providers together.</h2>
+        <details class="import-info">
+          <summary>Saved catalog coverage and refresh</summary>
+          <p id="import-status">Checking the latest import report...</p>
+          <p>
+            New official YouTube uploads are prioritized by upload date. TMDB
+            scores are film ratings; they are not IMDb ratings. A recent upload
+            can be an older film.
+          </p>
+        </details>
         <details id="settings">
           <summary>Connect live listings</summary>
           <p>
-            Connect your own TMDB API Read Access Token for India provider data.
-            Coverage depends on TMDB and JustWatch; it is not every free movie
-            on the internet.
+            Connect your own TMDB API Read Access Token for provider data in the
+            selected viewing country. Coverage depends on TMDB and JustWatch; it
+            is not every free movie on the internet.
           </p>
           <form id="connect">
             <label for="token">TMDB API Read Access Token</label>
@@ -186,6 +241,13 @@
           Full films only, including complete short films. No video is
           downloaded or re-hosted. Official channels control playback and
           regional availability. This is an independent portfolio project.
+        </p>
+        <p>
+          Big Buck Bunny &copy; 2008 Blender Foundation,
+          <a href="https://peach.blender.org/about/">peach.blender.org</a>
+          &mdash;
+          <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+          Official complete upload; credits retained.
         </p>
         <div id="credits">
           <a

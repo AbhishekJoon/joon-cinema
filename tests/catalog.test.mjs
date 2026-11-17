@@ -6,6 +6,7 @@ import {
   fromTmdb,
   parseSearch,
   safeUrl,
+  freeOptions,
 } from "../catalog-core.js";
 import { movies } from "../movie-sources.js";
 const offer = (provider = "Test", type = "free", extra = {}) => ({
@@ -25,7 +26,12 @@ test("paid, trial, partial, and non-India sources cannot enter free results", ()
     offer("Test", "free", { region: "US" }),
     offer("Test", "free", { url: "javascript:alert(1)" }),
   );
-  assert.equal(mergeMovies([{ title: "Paid", year: 2020, options }]).length, 0);
+  assert.equal(freeOptions(options, "IN").length, 0);
+  assert.equal(
+    mergeMovies([{ title: "US only", year: 2020, options }])[0].options[0]
+      .region,
+    "US",
+  );
   assert.equal(
     safeUrl("https://attacker.example", ["www.themoviedb.org"]),
     null,

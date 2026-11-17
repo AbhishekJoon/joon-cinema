@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Netflix India-Watch Shows Online, Watch Movies Online</title>
     <link rel="icon" href="./images/upperlogo.png" />
-    <link rel="stylesheet" href="netflix.css" />
-    <link rel="stylesheet" href="account.css" />
+
     <script type="module" src="landing.js"></script>
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
@@ -14,12 +13,15 @@
       integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
       crossorigin="anonymous"
     />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="netflix.css" />
+    <link rel="stylesheet" href="account.css" />
   </head>
   <body>
     <div class="upper-box">
       <div class="navbar">
         <div class="navbar1">
-          <img id="logo-img" src="./images/Logo.png" />
+          <img id="logo-img" src="./images/Logo.png" alt="Netflix" />
         </div>
         <div class="navbar2">
           <!-- <select class="form-select form-select-sm navselect" style="background:transparent; color:white;" aria-label="Small select example">
@@ -28,7 +30,7 @@
                     <option value="2">French</option>
                     <option value="3">German</option>
                 </select> -->
-          <select class="navselect">
+          <select class="navselect" aria-label="Display language">
             <option selected>English</option>
             <option value="1">Spanish</option>
             <option value="2">French</option>
@@ -37,7 +39,6 @@
           <a
             class="btn btn-danger navbutton"
             id="navbuttonbr"
-            style="color: white; background-color: #b50505"
             href="infopage.html"
             >Sign In</a
           >
@@ -71,7 +72,7 @@
               required
             />
             <button type="submit" class="btn btn-danger navbutton mailbtn">
-              <b>Get-started</b><img src="./logo/Right arrow.png" />
+              <b>Get Started</b><img src="./logo/Right arrow.png" />
             </button>
           </form>
         </div>
@@ -81,7 +82,7 @@
     <div class="nav2"></div>
     <div class="middle-box">
       <div class="Tranding-now">
-        <h2><b id="tranding">Tranding Now</b></h2>
+        <h2><b id="tranding">Trending Now</b></h2>
         <div class="cards">
           <div class="card" id="ca">
             <img
@@ -171,7 +172,7 @@
       </div>
 
       <div class="readyto">
-        <h5 calss="radytotxt">
+        <h5 class="radytotxt">
           Ready to watch? Enter your email to create or restart your membership
         </h5>
         <form data-email-entry>
@@ -185,7 +186,7 @@
             required
           />
           <button type="submit" class="btn btn-danger readytobtn">
-            <b>Get-started</b><img src="./logo/Right arrow.png" />
+            <b>Get Started</b><img src="./logo/Right arrow.png" />
           </button>
         </form>
       </div>

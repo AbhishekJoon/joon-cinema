@@ -30,7 +30,7 @@ const youtube = (
     },
   ],
 });
-export const movies = [
+const starters = [
   youtube(
     "Phir Hera Pheri",
     2006,
@@ -114,6 +114,85 @@ export const movies = [
     ],
   },
 ];
+starters.push({
+  ...youtube(
+    "The Cranes Are Flying",
+    1957,
+    "Russian",
+    "Mosfilm",
+    "2rINnJat-5k",
+    "1h 36min",
+  ),
+  originalLanguage: "ru",
+  productionCountries: ["SU"],
+  runtimeMinutes: 96,
+});
+const metadata = {
+  "The Cranes Are Flying": {
+    originalLanguage: "ru",
+    productionCountries: ["SU"],
+    runtimeMinutes: 96,
+  },
+  "Phir Hera Pheri": { originalLanguage: "hi", productionCountries: ["IN"] },
+  "Jaya Janaki Nayaka: Khoonkhar": {
+    originalLanguage: "te",
+    productionCountries: ["IN"],
+    aliases: ["Jaya Janaki Nayaka"],
+  },
+  "Hera Pheri": { originalLanguage: "hi", productionCountries: ["IN"] },
+  "Sprite Fright": {
+    originalLanguage: "en",
+    productionCountries: ["NL"],
+    runtimeMinutes: 10,
+  },
+  Sintel: {
+    originalLanguage: "en",
+    productionCountries: ["NL"],
+    runtimeMinutes: 15,
+  },
+  "Big Buck Bunny": {
+    originalLanguage: "zxx",
+    productionCountries: ["NL"],
+    runtimeMinutes: 10,
+  },
+  "Shubh Mangal Zyada Saavdhan": {
+    originalLanguage: "hi",
+    productionCountries: ["IN"],
+    runtimeMinutes: 120,
+  },
+  Sarfira: {
+    originalLanguage: "hi",
+    productionCountries: ["IN"],
+    runtimeMinutes: 155,
+  },
+};
+export const movies = starters.map((movie) => ({
+  ...movie,
+  ...metadata[movie.title],
+  options: movie.options.map((option) => ({
+    ...option,
+    source: "curated",
+    ...(movie.title === "The Cranes Are Flying"
+      ? { checkedAt: "2026-11-17" }
+      : {}),
+    permission: option.youtubeId
+      ? "Official publisher-hosted upload; playback follows YouTube and uploader settings."
+      : "Provider-hosted free/ad-supported offer; provider terms apply.",
+    ...(movie.title === "Big Buck Bunny"
+      ? {
+          license: "CC BY 3.0",
+          licenseUrl: "https://peach.blender.org/about/",
+          attribution:
+            "Big Buck Bunny (c) 2008 Blender Foundation / peach.blender.org",
+        }
+      : {}),
+    audioLanguage:
+      movie.language === "Hindi dubbed"
+        ? "hi"
+        : metadata[movie.title]?.originalLanguage,
+    dubbed: movie.language === "Hindi dubbed",
+  })),
+}));
 // Keep withdrawn titles as explanatory search notices, never as free movie cards.
 export const unavailableMovies = [
   {

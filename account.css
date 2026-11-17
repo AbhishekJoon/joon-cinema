@@ -1,144 +1,125 @@
-/* Keep the original landing page; share its wordmark and red controls. */
-#navbuttonbr {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  white-space: nowrap;
-}
-[data-email-entry] input {
-  box-sizing: border-box;
-}
-[data-email-entry] button {
-  cursor: pointer;
-}
 .sign-in-body {
   min-height: 100vh;
-  margin: 0;
-  color: #fff;
-  font-family: Arial, Helvetica, sans-serif;
   background:
-    linear-gradient(#0009, #000b),
+    linear-gradient(#0b0b0f9c, #0b0b0fe0),
     url("images/Gemini_1.png") center / cover fixed;
 }
-.sign-in-body * {
-  box-sizing: border-box;
-}
 .sign-in-body .infonav {
-  padding: 28px 5%;
+  min-height: 92px;
+  padding: 24px var(--page-inset);
+  display: flex;
+  align-items: center;
 }
 .sign-in-body .infonav img {
-  width: 150px;
-  padding: 0;
   display: block;
+  width: var(--logo-width);
+  height: auto;
+  padding: 0;
 }
 .sign-in-body .infomain {
-  width: min(450px, calc(100% - 32px));
-  height: auto;
+  width: min(460px, calc(100% - 2 * var(--page-gutter)));
   min-height: 470px;
-  padding: 42px 48px;
-  margin: 20px auto 60px;
-  background: #000c;
-  border-radius: 5px;
+  margin: 36px auto 80px;
+  padding: 42px;
+  background: #111116f2;
+  border: 1px solid #35353f;
+  border-radius: var(--radius-card);
 }
 .sign-in-body .infoHeading {
-  font-size: 32px;
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   padding: 0;
+  font-size: 32px;
   line-height: 1.2;
+  letter-spacing: -0.035em;
 }
 .sign-in-body .infoHeading2 {
+  margin: 0 0 28px;
+  color: var(--color-muted);
   font-size: 15px;
-  margin-bottom: 28px;
-  color: #bbb;
-  line-height: 1.6;
-  opacity: 1;
+  line-height: 1.7;
+  font-weight: 400;
 }
 .sign-in-body label {
   display: block;
-  color: #ddd;
+  margin-bottom: 10px;
+  color: var(--color-muted);
   font-size: 13px;
-  margin-bottom: 8px;
+  font-weight: 600;
 }
 .sign-in-body .infomain input {
-  margin: 0;
-  padding: 17px 14px;
+  display: block;
   width: 100%;
-  height: auto;
-  min-height: 56px;
-  border: 1px solid #777;
-  background: #161616d9;
-  border-radius: 4px;
+  min-height: 52px;
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--color-text);
+  background: #202027;
+  border: 1px solid #70707e;
+  border-radius: var(--radius-control);
   font-size: 16px;
-  color: #fff;
 }
 .sign-in-body .infomain button {
-  margin: 20px 0;
-  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  height: auto;
-  min-height: 48px;
-  border: none;
-  background: #e50914;
+  min-height: 52px;
+  margin: 20px 0 24px;
+  padding: 14px 18px;
   color: #fff;
-  border-radius: 4px;
+  background: var(--color-red);
+  border: 1px solid var(--color-red);
+  border-radius: var(--radius-control);
   font-size: 16px;
+  line-height: 1.4;
   font-weight: 700;
 }
 .sign-in-body .infomain button:hover {
-  background: #c11119;
+  background: var(--color-red-hover);
+  border-color: var(--color-red-hover);
 }
 .sign-in-body a {
-  color: #fff;
+  color: var(--color-text);
 }
 .demo-note {
+  margin: 28px 0 0;
+  color: var(--color-muted);
   font-size: 12px;
-  line-height: 1.75;
-  color: #aaa;
-  margin-top: 28px;
+  line-height: 1.8;
 }
 .sign-in-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
   font-size: 14px;
+  text-underline-offset: 4px;
 }
 #sign-in-error {
+  margin: 12px 0 0;
+  color: #ffb4bc;
   font-size: 13px;
-  line-height: 1.5;
-  color: #ffb4b4;
-  margin: 10px 0 0;
-}
-.sign-in-body :focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 4px;
-}
-[hidden] {
-  display: none !important;
+  line-height: 1.6;
 }
 @media (max-width: 600px) {
   .sign-in-body {
-    background: #141414;
+    background: var(--color-background);
   }
   .sign-in-body .infonav {
-    padding: 24px;
-  }
-  .sign-in-body .infonav img {
-    width: 112px;
+    min-height: 80px;
+    padding: 20px var(--page-gutter);
   }
   .sign-in-body .infomain {
-    width: 100%;
-    margin: 0;
-    padding: 24px;
+    width: calc(100% - 2 * var(--page-gutter));
     min-height: auto;
-    background: transparent;
+    margin: 28px auto 48px;
+    padding: 28px 24px;
   }
-  [data-email-entry] .mailinput {
-    max-width: 80%;
+  .sign-in-body .infoHeading {
+    font-size: 30px;
   }
 }
-@media (max-width: 600px) {
-  .readyto [data-email-entry] .mailinput {
-    width: 100%;
-    max-width: 100%;
-    margin: 12px 0;
-    padding: 12px 16px;
+@media (max-width: 380px) {
+  .sign-in-body .infomain {
+    padding: 26px 20px;
   }
 }

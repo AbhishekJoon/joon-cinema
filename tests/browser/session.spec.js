@@ -41,14 +41,14 @@ test("original landing to email sign-in to catalog, refresh and sign-out", async
   await expect(
     page.getByRole("heading", { name: "Featured film: Sintel" }),
   ).toBeVisible();
-  await expect(page.locator(".movie")).toHaveCount(8);
+  await expect(page.locator(".movie")).toHaveCount(9);
   await page.reload();
-  await expect(page.locator(".movie")).toHaveCount(8);
+  await expect(page.locator(".movie")).toHaveCount(9);
   await page.getByRole("button", { name: "YouTube", exact: true }).click();
   await expect(
     page.getByRole("combobox", { name: "Provider", exact: true }),
   ).toHaveValue("YouTube");
-  await expect(page.locator(".movie")).toHaveCount(6);
+  await expect(page.locator(".movie")).toHaveCount(7);
   await page.getByLabel("Your profile", { exact: true }).click();
   await expect(page.locator("#profile-email")).toHaveText(
     "viewer@example.invalid",
@@ -97,27 +97,91 @@ test("blocked session storage leaves an honest sign-in message", async ({
 test("Netflix sign-in and browse layout fit phones and desktop", async ({
   page,
 }) => {
-  for (const width of [390, 320, 1440]) {
+  for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const landingNav = await page.locator(".upper-box .navbar").boundingBox();
+    const landingContent = await page.locator(".middle-box").boundingBox();
+    expect(Math.abs(landingNav.x - landingContent.x)).toBeLessThan(2);
+    const homeEmail = await page
+      .locator("[data-email-entry]")
+      .first()
+      .locator("input")
+      .boundingBox();
+    const homeButton = await page
+      .locator("[data-email-entry]")
+      .first()
+      .locator("button")
+      .boundingBox();
+    if (width > 600) {
+      expect(Math.abs(homeEmail.y - homeButton.y)).toBeLessThan(2);
+      expect(Math.abs(homeEmail.height - homeButton.height)).toBeLessThan(2);
+    } else {
+      expect(Math.abs(homeEmail.x - homeButton.x)).toBeLessThan(2);
+      expect(Math.abs(homeEmail.width - homeButton.width)).toBeLessThan(2);
+    }
+    const signInColor = await page
+      .locator("#navbuttonbr")
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    await page.screenshot({
+      path: "test-results/home-" + width + ".png",
+      fullPage: true,
+    });
     await page.goto("/infopage.html");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await page.screenshot({ path: `test-results/sign-in-${width}.png` });
+    const continueColor = await page
+      .getByRole("button", { name: "Continue", exact: true })
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(continueColor).toBe(signInColor);
+    const emailField = await page
+      .getByLabel("Email address", { exact: true })
+      .boundingBox();
+    const continueButton = await page
+      .getByRole("button", { name: "Continue", exact: true })
+      .boundingBox();
+    expect(Math.abs(emailField.x - continueButton.x)).toBeLessThan(2);
+    expect(Math.abs(emailField.width - continueButton.width)).toBeLessThan(2);
+    await page.screenshot({ path: "test-results/sign-in-" + width + ".png" });
     await page
       .getByLabel("Email address", { exact: true })
       .fill("viewer@example.invalid");
     await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await expect(page.locator(".movie")).toHaveCount(8);
+    await expect(page.locator(".movie")).toHaveCount(9);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    const searchField = await page.getByRole("searchbox").boundingBox();
+    const providerField = await page
+      .getByRole("combobox", { name: "Provider", exact: true })
+      .boundingBox();
+    if (width > 600) {
+      expect(Math.abs(searchField.y - providerField.y)).toBeLessThan(2);
+      expect(Math.abs(searchField.height - providerField.height)).toBeLessThan(
+        2,
+      );
+    } else {
+      expect(Math.abs(searchField.x - providerField.x)).toBeLessThan(2);
+      expect(Math.abs(searchField.width - providerField.width)).toBeLessThan(2);
+    }
+    const firstCard = page.locator(".movie").first();
+    const action = await firstCard.locator(".action").boundingBox();
+    const fallback = await firstCard.locator(".secondary").boundingBox();
+    expect(Math.abs(action.y - fallback.y)).toBeLessThan(2);
+    expect(Math.abs(action.height - fallback.height)).toBeLessThan(2);
+    expect(action.height).toBeGreaterThanOrEqual(44);
     await page.screenshot({
-      path: `test-results/browse-${width}.png`,
+      path: "test-results/browse-" + width + ".png",
       fullPage: true,
     });
     await page.evaluate(() => sessionStorage.clear());

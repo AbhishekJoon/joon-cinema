@@ -18,8 +18,13 @@ const publicFiles = new Set([
   "sign-in.js",
   "landing.js",
   "account.css",
+  "theme.css",
+  "regions.js",
+  "data/catalog.json",
+  "data/import-report.json",
 ]);
 const types = {
+  ".json": "application/json; charset=utf-8",
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
