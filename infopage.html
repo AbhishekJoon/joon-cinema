@@ -1,30 +1,46 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Netflix</title>
-    <link rel="icon" href="./images/upperlogo.png">
-    <link rel="stylesheet" href="netflix.css"/>
-</head>
-<body style="background-image: url(./images/infoBackground.png);">
-    <div class="infonav">
-        <img src="./images/Logo.png" alt="">
-    </div>
-    <hr style="opacity: 0.1;">
-    <div class="infomain">
-        <div class="infohed">
-            <h1 class="infoHeading"><b>Enter your info to sign in</b></h1>
-            <h2 class="infoHeading2">Or get started with a new account.</h2>
-        </div>
-        <div class="restart">
-            <form action="">
-                <input  class="mailinput" placeholder="Email address"/>
-                <button type="button" class="mailbtn"><b>Continue</b></button>
-            </form>
-        </div>
-        <p class="infop1">Get Help<img src="./logo/Right arrow.png" /></p>
-        <p class="infop">This page is protected by google to ensure you are not a bot.  <a href="Learn more"></a></p>
-    </div>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In | Netflix Clone</title>
+    <link rel="icon" href="images/upperlogo.png" />
+    <link rel="stylesheet" href="netflix.css" />
+    <link rel="stylesheet" href="account.css" />
+    <script type="module" src="sign-in.js"></script>
+  </head>
+  <body class="sign-in-body">
+    <header class="infonav">
+      <a href="index.html" aria-label="Netflix Clone home"
+        ><img src="images/Logo.png" alt="Netflix"
+      /></a>
+    </header>
+    <main class="infomain">
+      <h1 class="infoHeading">Sign In</h1>
+      <p class="infoHeading2">Enter your email to discover your next movie.</p>
+      <form id="email-sign-in">
+        <label for="email">Email address</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          placeholder="Email address"
+          autocomplete="email"
+          maxlength="254"
+          required
+          aria-describedby="sign-in-error demo-note"
+        />
+        <p id="sign-in-error" role="alert" hidden></p>
+        <button type="submit">Continue</button>
+      </form>
+      <a class="sign-in-back" href="index.html">← Back to home</a>
+      <p class="demo-note" id="demo-note">
+        Portfolio demo: your email stays in this browser tab. This does not
+        create or verify an account, and is not a Netflix sign-in.
+      </p>
+      <noscript
+        ><p>Enable JavaScript to continue into the movie catalog.</p></noscript
+      >
+    </main>
+  </body>
 </html>

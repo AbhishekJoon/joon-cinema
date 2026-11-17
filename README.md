@@ -1,6 +1,6 @@
 # Netflix Clone — Watch Free in India
 
-The existing static Netflix homepage links to **Watch Free**. This feature continues draft PR #1 (`watch-free-catalog`): the original homepage, catalog cards, native player dialog, and HTML/CSS/JavaScript stack are retained. There is no framework, backend, or build step.
+The original Netflix landing page is retained. Its **Sign In** and email **Get-started** controls lead to the email sign-in screen, then the movie catalog. There is no separate Watch Free button on the landing page. The catalog shares the Netflix wordmark, black/red theme, featured-film hero, browse navigation, and profile menu, while retaining the searchable films and native player dialog. The stack remains static HTML/CSS/JavaScript, with no framework, backend, or build step.
 
 ## Run on Windows
 
@@ -12,9 +12,15 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open **http://127.0.0.1:8000/**, then **Watch Free**, or visit **http://127.0.0.1:8000/watch-free.html** directly. Keep the terminal open; Ctrl+C stops the server. If port 8000 is occupied, use `$env:PORT='8001'; npm.cmd run dev`. `HOST` optionally changes the default `127.0.0.1` bind address.
+Open **http://127.0.0.1:8000/** and choose **Sign In**. Enter an email and press **Continue** to browse. Direct visits to **http://127.0.0.1:8000/watch-free.html** return to sign-in when no demo session is present. Keep the terminal open; Ctrl+C stops the server. If port 8000 is occupied, use `$env:PORT='8001'; npm.cmd run dev`. `HOST` optionally changes the default `127.0.0.1` bind address.
 
 This checkout belongs in `D:\Self\Projects\Netflix-Clone`. If you clone this repository elsewhere, `cd` to that folder instead. You can also serve this static folder with `python -m http.server 8000` if Python is installed. Do not use `file://` because the catalog uses JavaScript modules.
+
+## Email sign-in demo
+
+The email form validates the address and saves a demo profile in this browser tab's sessionStorage. It does not send email, verify ownership, create a backend account, or sign in to Netflix. This is a portfolio navigation flow, not secure authentication or server-side access control. No password is requested. The sign-in page labels the demo clearly.
+
+The homepage email forms carry a draft email to the sign-in page using session storage, never a query string. A saved demo profile survives refresh in that tab. The profile menu displays the email and offers **Sign out**, which clears the profile, email draft, and optional TMDB token before returning to the homepage. Blocked session storage displays an actionable error instead of pretending the viewer has signed in. Real verified email/OTP login would require an authentication service or backend.
 
 ## Search and viewing
 

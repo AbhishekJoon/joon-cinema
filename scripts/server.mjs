@@ -14,6 +14,10 @@ const publicFiles = new Set([
   "catalog-core.js",
   "tmdb-client.js",
   "youtube-player.js",
+  "session.js",
+  "sign-in.js",
+  "landing.js",
+  "account.css",
 ]);
 const types = {
   ".html": "text/html; charset=utf-8",

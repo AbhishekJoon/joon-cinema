@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() =>
+    sessionStorage.setItem(
+      "netflix-clone.demo-profile.v1",
+      JSON.stringify({ email: "viewer@example.invalid" }),
+    ),
+  );
   await page.route("**/*", (route) => {
     const req = route.request();
     if (
@@ -119,7 +125,7 @@ test("homepage navigation, starter search, year and provider filters", async ({
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  await page.getByRole("link", { name: "Watch Free", exact: true }).click();
+  await page.getByRole("link", { name: "Browse movies", exact: true }).click();
   await expect(page).toHaveURL(/watch-free.html/);
   await expect(page.getByRole("searchbox")).toHaveCount(1);
   await expect(page.locator(".movie")).toHaveCount(8);
@@ -157,6 +163,14 @@ test("dialog stops playback and restores search, filter, scroll and keyboard foc
 }) => {
   await mockYoutube(page);
   await page.goto("/watch-free.html");
+  const featuredPlay = page.getByRole("button", {
+    name: "Play featured Sintel",
+    exact: true,
+  });
+  await featuredPlay.click();
+  await expect(page.locator("#player-status")).toContainText("Ready");
+  await page.getByRole("button", { name: "Close player", exact: true }).click();
+  await expect(featuredPlay).toBeFocused();
   await page.getByRole("searchbox").fill("Sintel");
   await page
     .getByRole("combobox", { name: "Provider", exact: true })
@@ -210,7 +224,9 @@ test("embed failure has official fallback; disabled embedding never claims Play"
   );
   await page.getByRole("button", { name: "Close player" }).click();
   await page.getByRole("searchbox").fill("Khoonkhar");
-  await expect(page.getByRole("button", { name: /^Play / })).toHaveCount(0);
+  await expect(
+    page.locator(".movie").getByRole("button", { name: /^Play / }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: "Official YouTube upload", exact: false }),
   ).toHaveAttribute("href", "https://www.youtube.com/watch?v=1lFk1LSsI_c");
@@ -329,7 +345,17 @@ test("invalid token is actionable and blocked session storage is safe", async ({
   await page.addInitScript(() =>
     Object.defineProperty(window, "sessionStorage", {
       get() {
-        throw new DOMException("blocked", "SecurityError");
+        return {
+          getItem(key) {
+            if (key === "netflix-clone.demo-profile.v1")
+              return JSON.stringify({ email: "viewer@example.invalid" });
+            throw new DOMException("blocked", "SecurityError");
+          },
+          setItem() {
+            throw new DOMException("blocked", "SecurityError");
+          },
+          removeItem() {},
+        };
       },
     }),
   );

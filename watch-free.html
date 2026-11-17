@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-session="pending">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,24 +8,79 @@
       name="description"
       content="Find complete films available free or with ads in India. Search official uploads and optional live provider listings."
     />
-    <title>Watch Free | Movie Catalog</title>
+    <title>Browse Movies | Netflix Clone</title>
+    <link rel="icon" href="images/upperlogo.png" />
     <link rel="stylesheet" href="watch-free.css" />
     <script type="module" src="watch-free.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#search">Skip to search</a>
     <header class="topbar">
-      <a href="index.html" class="back-link">← Home</a>
-      <a href="#catalog" class="brand">Watch Free</a>
-      <span class="region">India · Free & with ads</span>
+      <a href="index.html" class="brand" aria-label="Netflix Clone home"
+        ><img src="images/Logo.png" alt="Netflix" width="128"
+      /></a>
+      <nav class="browse-nav" aria-label="Browse navigation">
+        <a href="#featured">Home</a><a href="#catalog">Movies</a
+        ><a href="#streaming-title">Providers</a>
+      </nav>
+      <div class="header-account">
+        <span class="region">India</span>
+        <details class="profile-menu">
+          <summary aria-label="Your profile">
+            <span class="profile-avatar" id="profile-avatar">U</span
+            ><span aria-hidden="true">&#8964;</span>
+          </summary>
+          <div class="profile-panel">
+            <span>Signed in as</span><strong id="profile-email"></strong>
+            <p>Demo profile &middot; this tab only</p>
+            <button type="button" id="sign-out">Sign out</button>
+          </div>
+        </details>
+      </div>
     </header>
-    <main id="catalog">
-      <section class="intro" aria-labelledby="page-title">
-        <h1 id="page-title">Find a free movie</h1>
-        <p>
-          One search for complete films on official YouTube channels,
-          JioHotstar, Amazon MX Player, and other supported providers. Free with
-          ads is included.
+    <main>
+      <section class="featured" id="featured" aria-labelledby="featured-title">
+        <div class="featured-art" aria-hidden="true"></div>
+        <div class="featured-content">
+          <p class="film-label">
+            <span aria-hidden="true">N</span> INDEPENDENT CINEMA
+          </p>
+          <h1 id="featured-title" aria-label="Featured film: Sintel">SINTEL</h1>
+          <p class="featured-meta">
+            <span class="match">Featured film</span> 2010
+            <span class="rating">Fantasy</span> 15 min
+            <span class="quality">HD</span>
+          </p>
+          <h2>A small bond. An extraordinary journey.</h2>
+          <p class="featured-synopsis">
+            A young woman searches for the dragon she befriended, following a
+            trail that leads to a discovery she could never have imagined.
+          </p>
+          <div class="featured-actions">
+            <button
+              id="featured-play"
+              class="hero-play"
+              type="button"
+              aria-label="Play featured Sintel"
+            >
+              <span aria-hidden="true">&#9654;</span> Play</button
+            ><a class="hero-browse" href="#catalog"
+              ><span aria-hidden="true">&#8981;</span> Browse movies</a
+            >
+          </div>
+          <p class="featured-credit">
+            Complete short film &middot; Official Blender upload &middot; Free
+            to watch
+          </p>
+        </div>
+        <span class="hero-edge-note">STORIES WORTH YOUR EVENING</span>
+      </section>
+      <section class="intro" id="catalog" aria-labelledby="page-title">
+        <p class="section-kicker">YOUR NEXT MOVIE STARTS HERE</p>
+        <h2 id="page-title">Something for every mood.</h2>
+        <p class="browse-description">
+          Discover full movies from official channels and streaming providers.
+          All free, with ads on some services.
         </p>
         <div class="tools">
           <label
@@ -43,15 +98,29 @@
             </select></label
           >
         </div>
-        <p class="coverage">
-          Curated starters work without setup. Connect live listings to expand
-          your search. Availability changes; trials, rentals and
-          subscription-only offers are excluded.
-        </p>
+        <div class="provider-chips" aria-label="Quick provider filters">
+          <button type="button" data-provider="" aria-pressed="true">
+            All providers</button
+          ><button type="button" data-provider="YouTube" aria-pressed="false">
+            YouTube</button
+          ><button
+            type="button"
+            data-provider="JioHotstar"
+            aria-pressed="false"
+          >
+            JioHotstar</button
+          ><button
+            type="button"
+            data-provider="Amazon MX Player"
+            aria-pressed="false"
+          >
+            Amazon MX Player
+          </button>
+        </div>
       </section>
       <section class="catalog-section" aria-labelledby="results-title">
         <div class="section-heading">
-          <h2 id="results-title">Free viewing options</h2>
+          <h2 id="results-title">Made for your watchlist</h2>
           <p id="results-status" role="status" aria-live="polite"></p>
         </div>
         <p id="live-status" role="status" aria-live="polite"></p>
@@ -70,7 +139,8 @@
         >
       </section>
       <section class="catalog-section" aria-labelledby="streaming-title">
-        <h2 id="streaming-title">Expand your search</h2>
+        <p class="section-kicker">MORE PLACES. MORE STORIES.</p>
+        <h2 id="streaming-title">Bring your favorite providers together.</h2>
         <details id="settings">
           <summary>Connect live listings</summary>
           <p>

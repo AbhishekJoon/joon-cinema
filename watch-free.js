@@ -1,3 +1,4 @@
+import { requireProfile, signOut } from "./session.js";
 import { movies, unavailableMovies } from "./movie-sources.js";
 import {
   matchesMovie,
@@ -8,11 +9,28 @@ import {
 } from "./catalog-core.js";
 import { TmdbClient } from "./tmdb-client.js";
 import { createPlayer } from "./youtube-player.js";
+const profile = requireProfile();
+window.addEventListener("pageshow", () => requireProfile());
 const $ = (id) => document.getElementById(id);
+if (profile) {
+  $("profile-email").textContent = profile.email;
+  $("profile-avatar").textContent = profile.email.slice(0, 2).toUpperCase();
+}
+$("sign-out").addEventListener("click", signOut);
 const search = $("search");
 const provider = $("provider");
 const player = $("player");
 const play = createPlayer(player, $("player-status"), $("playback"));
+const featured = movies.find((movie) => movie.title === "Sintel");
+$("featured-play").addEventListener("click", (event) =>
+  play(
+    featured,
+    featured.options.find(
+      (option) => option.youtubeId && option.embed !== false,
+    ),
+    event.currentTarget,
+  ),
+);
 const sessionKey = "watch-free.tmdb-token";
 let token = "";
 let storageAvailable = true;
@@ -106,7 +124,12 @@ function card(movie) {
     }
     const checked = document.createElement("small");
     checked.textContent = `${option.linkKind === "listing" ? "Viewing-options page · " : ""}India listing checked ${option.checkedAt}. Availability may change.`;
-    row.append(checked);
+    const sourceDetails = document.createElement("details");
+    sourceDetails.className = "source-details";
+    const summary = document.createElement("summary");
+    summary.textContent = "Source details";
+    sourceDetails.append(summary, checked);
+    row.append(sourceDetails);
     actions.append(row);
   }
   const google = new URL("https://www.google.com/search");
@@ -144,6 +167,11 @@ function renderCatalog() {
     ...names.map((name) => new Option(name, name)),
   );
   provider.value = selected;
+  for (const chip of document.querySelectorAll("[data-provider]"))
+    chip.setAttribute(
+      "aria-pressed",
+      String(chip.dataset.provider === selected),
+    );
   const matches = merged.filter((movie) =>
     matchesMovie(movie, search.value, provider.value),
   );
@@ -314,5 +342,11 @@ $("retry-live").addEventListener("click", () => {
     renderLive(partialPage);
   }
 });
+for (const chip of document.querySelectorAll("[data-provider]")) {
+  chip.addEventListener("click", () => {
+    provider.value = chip.dataset.provider;
+    provider.dispatchEvent(new Event("change"));
+  });
+}
 renderCatalog();
 renderLive();

@@ -1,5 +1,13 @@
 import { test, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() =>
+    sessionStorage.setItem(
+      "netflix-clone.demo-profile.v1",
+      JSON.stringify({ email: "viewer@example.invalid" }),
+    ),
+  );
+});
 test("try real official YouTube playback", async ({ page }) => {
   await page.goto("/watch-free.html");
   await page.getByRole("searchbox").fill("Sintel");
