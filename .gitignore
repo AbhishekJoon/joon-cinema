@@ -1,0 +1,7 @@
+﻿node_modules/
+test-results/
+playwright-report/
+.verification/
+.env
+.env.*
+!.env.example

@@ -1,87 +1,180 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Watch Free | Movie Catalog</title>
-  <link rel="stylesheet" href="watch-free.css">
-  <script type="module" src="watch-free.js"></script>
-</head>
-<body>
-  <header class="topbar">
-    <a href="index.html" class="back-link">← Home</a>
-    <a href="#catalog" class="brand">Watch Free</a>
-    <span class="region">India</span>
-  </header>
-  <main id="catalog">
-    <section class="intro" aria-labelledby="page-title">
-      <h1 id="page-title">Find a free movie</h1>
-      <p>Browse full films you can watch for free in India. Some providers show ads.</p>
-      <div class="tools">
-        <label>Search movies <input type="search" id="search" placeholder="Movie title" autocomplete="off"></label>
-        <label>Featured provider
-          <select id="provider">
-            <option value="">All providers</option>
-          </select>
-        </label>
-      </div>
-    </section>
-    <section class="catalog-section" aria-labelledby="results-title">
-      <div class="section-heading">
-        <h2 id="results-title">Featured movies</h2>
-        <p id="results-status" role="status"></p>
-      </div>
-      <div id="movie-list" class="movies"></div>
-      <p id="empty" hidden>Try a different title, language, or provider.</p>
-      <a id="google" hidden target="_blank" rel="noopener noreferrer">Search Google</a>
-    </section>
-    <section class="catalog-section" aria-labelledby="streaming-title">
-      <div class="section-heading">
-        <h2 id="streaming-title">More free movies in India</h2>
-        <a href="https://www.justwatch.com/in/movies?monetization_types=free,ads" target="_blank" rel="noopener noreferrer">Browse on JustWatch</a>
-      </div>
-      <details id="settings">
-        <summary>Connect live listings</summary>
-        <p>Use your own TMDB API Read Access Token. This tab remembers it for the session and sends it only to TMDB.</p>
-        <form id="connect">
-          <label for="token">TMDB API Read Access Token</label>
-          <div class="connection-input">
-            <input type="password" id="token" autocomplete="off" required>
-            <button class="action" type="submit">Connect</button>
-            <button class="secondary" id="disconnect" type="button" hidden>Disconnect</button>
-          </div>
-        </form>
-        <p><a href="https://developer.themoviedb.org/docs/getting-started" target="_blank" rel="noopener noreferrer">Get a TMDB token</a></p>
-      </details>
-      <p id="live-status" role="status"></p>
-      <div id="live-list" class="movies"></div>
-      <button id="more" class="secondary" type="button" hidden>Load more</button>
-    </section>
-    <footer>
-      <p>Streaming availability changes and varies by region.</p>
-      <div id="credits" hidden>
-        <img alt="TMDB" width="70" src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-3c31af5fea192de8d5205c583d9a2cb6f2aa4f73a1805ab15552cc5502704a55.svg">
-        <p>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data by <a href="https://www.justwatch.com/in">JustWatch</a>.</p>
-      </div>
-    </footer>
-  </main>
-  <dialog id="player" aria-labelledby="player-title">
-    <header class="player-header">
-      <h2 id="player-title"></h2>
-      <form method="dialog"><button class="secondary" aria-label="Close player">Close</button></form>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      name="description"
+      content="Find complete films available free or with ads in India. Search official uploads and optional live provider listings."
+    />
+    <title>Watch Free | Movie Catalog</title>
+    <link rel="stylesheet" href="watch-free.css" />
+    <script type="module" src="watch-free.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#search">Skip to search</a>
+    <header class="topbar">
+      <a href="index.html" class="back-link">← Home</a>
+      <a href="#catalog" class="brand">Watch Free</a>
+      <span class="region">India · Free & with ads</span>
     </header>
-    <div id="playback"></div>
-    <div class="player-footer"><a id="player-source" target="_blank" rel="noopener noreferrer">Open on YouTube</a></div>
-  </dialog>
-  <template id="movie-template">
-    <article class="movie">
-      <div class="art"><img alt="" loading="lazy"></div>
-      <div class="movie-body">
-        <h3></h3>
-        <p class="movie-info"></p>
-        <div class="movie-actions"></div>
+    <main id="catalog">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">Find a free movie</h1>
+        <p>
+          One search for complete films on official YouTube channels,
+          JioHotstar, Amazon MX Player, and other supported providers. Free with
+          ads is included.
+        </p>
+        <div class="tools">
+          <label
+            >Search movies
+            <input
+              type="search"
+              id="search"
+              placeholder="Movie title, optionally year"
+              autocomplete="off"
+          /></label>
+          <label
+            >Provider
+            <select id="provider">
+              <option value="">All providers</option>
+            </select></label
+          >
+        </div>
+        <p class="coverage">
+          Curated starters work without setup. Connect live listings to expand
+          your search. Availability changes; trials, rentals and
+          subscription-only offers are excluded.
+        </p>
+      </section>
+      <section class="catalog-section" aria-labelledby="results-title">
+        <div class="section-heading">
+          <h2 id="results-title">Free viewing options</h2>
+          <p id="results-status" role="status" aria-live="polite"></p>
+        </div>
+        <p id="live-status" role="status" aria-live="polite"></p>
+        <p id="withdrawn" hidden></p>
+        <div id="movie-list" class="movies"></div>
+        <p id="empty" hidden></p>
+        <div class="pagination">
+          <button id="more" class="secondary" type="button" hidden>
+            Load more</button
+          ><button id="retry-live" class="secondary" type="button" hidden>
+            Retry unavailable checks
+          </button>
+        </div>
+        <a id="google" hidden target="_blank" rel="noopener noreferrer"
+          >Search Google ↗ (discovery only, not a confirmed free source)</a
+        >
+      </section>
+      <section class="catalog-section" aria-labelledby="streaming-title">
+        <h2 id="streaming-title">Expand your search</h2>
+        <details id="settings">
+          <summary>Connect live listings</summary>
+          <p>
+            Connect your own TMDB API Read Access Token for India provider data.
+            Coverage depends on TMDB and JustWatch; it is not every free movie
+            on the internet.
+          </p>
+          <form id="connect">
+            <label for="token">TMDB API Read Access Token</label>
+            <div class="connection-input">
+              <input
+                type="password"
+                id="token"
+                autocomplete="off"
+                required
+              /><button class="action" type="submit">Connect</button
+              ><button class="secondary" id="disconnect" type="button" hidden>
+                Disconnect
+              </button>
+            </div>
+          </form>
+          <p id="storage-note"></p>
+          <p>
+            <a
+              href="https://developer.themoviedb.org/docs/getting-started"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Get a TMDB token ↗</a
+            >
+          </p>
+        </details>
+        <p>
+          <a
+            href="https://www.justwatch.com/in/movies?monetization_types=free,ads"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Browse India free listings on JustWatch ↗ (new tab)</a
+          >
+        </p>
+      </section>
+      <footer>
+        <p>
+          Full films only, including complete short films. No video is
+          downloaded or re-hosted. Official channels control playback and
+          regional availability. This is an independent portfolio project.
+        </p>
+        <div id="credits">
+          <a
+            href="https://www.themoviedb.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><img
+              alt="TMDB"
+              width="90"
+              src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-3c31af5fea192de8d5205c583d9a2cb6f2aa4f73a1805ab15552cc5502704a55.svg"
+          /></a>
+          <p>
+            This product uses the TMDB API but is not endorsed or certified by
+            TMDB. Streaming availability data by
+            <a
+              href="https://www.justwatch.com/in"
+              target="_blank"
+              rel="noopener noreferrer"
+              >JustWatch</a
+            >.
+          </p>
+        </div>
+      </footer>
+      <noscript
+        ><p>
+          Enable JavaScript to search and open the player. You can
+          <a href="https://www.youtube.com/watch?v=eRsGyueVLvQ"
+            >watch Sintel on its official Blender channel</a
+          >.
+        </p></noscript
+      >
+    </main>
+    <dialog
+      id="player"
+      aria-labelledby="player-title"
+      aria-describedby="player-status"
+    >
+      <header class="player-header">
+        <h2 id="player-title"></h2>
+        <form method="dialog">
+          <button class="secondary" aria-label="Close player">Close</button>
+        </form>
+      </header>
+      <div id="playback"></div>
+      <div class="player-footer">
+        <p id="player-status" role="status" aria-live="polite"></p>
+        <a id="player-source" target="_blank" rel="noopener noreferrer"
+          >Open official upload on YouTube ↗ (new tab)</a
+        >
       </div>
-    </article>
-  </template>
-</body>
+    </dialog>
+    <template id="movie-template"
+      ><article class="movie">
+        <div class="art"><img alt="" loading="lazy" /></div>
+        <div class="movie-body">
+          <h3></h3>
+          <p class="movie-info"></p>
+          <div class="movie-actions"></div>
+        </div></article
+    ></template>
+  </body>
 </html>

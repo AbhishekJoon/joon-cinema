@@ -1,201 +1,318 @@
-import { movies } from './movie-sources.js';
-
+import { movies, unavailableMovies } from "./movie-sources.js";
+import {
+  matchesMovie,
+  mergeMovies,
+  normalize,
+  providerName,
+  safeUrl,
+} from "./catalog-core.js";
+import { TmdbClient } from "./tmdb-client.js";
+import { createPlayer } from "./youtube-player.js";
 const $ = (id) => document.getElementById(id);
-const search = $('search');
-const provider = $('provider');
-const player = $('player');
-const sessionKey = 'watch-free.tmdb-token';
-let token = sessionStorage.getItem(sessionKey) || '';
-let liveRequest;
-let livePage = 0;
-let searchTimer;
-
-for (const name of [...new Set(movies.map((movie) => movie.youtubeId ? 'YouTube' : movie.publisher))].sort()) {
-  provider.add(new Option(name, name));
+const search = $("search");
+const provider = $("provider");
+const player = $("player");
+const play = createPlayer(player, $("player-status"), $("playback"));
+const sessionKey = "watch-free.tmdb-token";
+let token = "";
+let storageAvailable = true;
+try {
+  token = sessionStorage.getItem(sessionKey) || "";
+} catch {
+  storageAvailable = false;
 }
+let client = token ? new TmdbClient(token) : null;
+let live = [];
+let livePage = 0;
+let liveHasMore = false;
+const failedPages = new Set();
+let retryPage = null;
+let partialPage = null;
+let request;
+let searchTimer;
+let deferredRender = false;
+let busy = false;
 
 function externalLink(label, href, className) {
-  const link = document.createElement('a');
+  const link = document.createElement("a");
   link.textContent = label;
   link.href = href;
   link.className = className;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
   return link;
 }
-
-function play(movie) {
-  const frame = document.createElement('iframe');
-  frame.src = 'https://www.youtube-nocookie.com/embed/' + movie.youtubeId + '?autoplay=1&playsinline=1';
-  frame.title = movie.title + ' on YouTube';
-  frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-  frame.allowFullscreen = true;
-  $('player-title').textContent = movie.title;
-  $('player-source').href = youtubeUrl(movie);
-  $('playback').replaceChildren(frame);
-  player.showModal();
-}
-
-player.addEventListener('close', () => $('playback').replaceChildren());
-
-function youtubeUrl(movie) {
-  return 'https://www.youtube.com/watch?v=' + movie.youtubeId;
-}
-
 function card(movie) {
-  const element = $('movie-template').content.cloneNode(true);
-  element.querySelector('h3').textContent = movie.title;
-  element.querySelector('.movie-info').textContent =
-    [movie.year, movie.language, ...movie.providers].filter(Boolean).join(' · ');
-  const art = element.querySelector('.art');
-  const image = art.querySelector('img');
-  if (movie.image) {
+  const element = $("movie-template").content.cloneNode(true);
+  element.querySelector("article").dataset.movieId = movie.id;
+  element.querySelector("h3").textContent = movie.title;
+  element.querySelector(".movie-info").textContent = [
+    movie.year,
+    movie.language,
+    movie.runtime,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const art = element.querySelector(".art");
+  const image = art.querySelector("img");
+  if (movie.image && safeUrl(movie.image)) {
     image.src = movie.image;
-    image.addEventListener('error', () => image.remove(), { once: true });
-    if (movie.poster) art.classList.add('poster');
+    image.addEventListener("error", () => image.remove(), { once: true });
+    if (movie.poster) art.classList.add("poster");
   } else {
     image.remove();
+    const caption = document.createElement("span");
+    caption.textContent = movie.title;
+    art.append(caption);
   }
-
-  const actions = element.querySelector('.movie-actions');
-  if (movie.youtubeId) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'action';
-    button.textContent = 'Play';
-    button.setAttribute('aria-label', 'Play ' + movie.title);
-    button.addEventListener('click', () => play(movie));
-    actions.append(button, externalLink('YouTube', youtubeUrl(movie), 'secondary'));
-  } else {
-    actions.append(externalLink('Where to watch', movie.listing, 'action'));
+  const actions = element.querySelector(".movie-actions");
+  const options = provider.value
+    ? movie.options.filter(
+        (option) => providerName(option.provider) === provider.value,
+      )
+    : movie.options;
+  for (const option of options) {
+    const row = document.createElement("div");
+    row.className = "viewing-option";
+    const label = document.createElement("p");
+    label.textContent = `${option.provider} · ${option.type === "ads" ? "Free with ads" : "Free"}${option.publisher ? " · " + option.publisher : ""}`;
+    row.append(label);
+    if (option.youtubeId && option.embed !== false) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "action";
+      button.textContent = "Play";
+      button.setAttribute("aria-label", "Play " + movie.title + " on YouTube");
+      button.addEventListener("click", () => play(movie, option, button));
+      row.append(button);
+    }
+    const labelText = option.youtubeId
+      ? "Official YouTube upload ↗"
+      : option.linkKind === "provider"
+        ? `Open on ${option.provider} ↗`
+        : `Where to Watch: ${option.provider} ↗`;
+    const link = externalLink(
+      labelText + " (new tab)",
+      option.url,
+      "secondary",
+    );
+    row.append(link);
+    if (option.youtubeId && option.embed === false) {
+      const note = document.createElement("p");
+      note.className = "availability-note";
+      note.textContent =
+        "Uploader has disabled embedding. Watch on the official channel.";
+      row.append(note);
+    }
+    const checked = document.createElement("small");
+    checked.textContent = `${option.linkKind === "listing" ? "Viewing-options page · " : ""}India listing checked ${option.checkedAt}. Availability may change.`;
+    row.append(checked);
+    actions.append(row);
   }
+  const google = new URL("https://www.google.com/search");
+  google.searchParams.set(
+    "q",
+    `${movie.title} ${movie.year} full movie India official`,
+  );
+  actions.append(
+    externalLink("Google discovery only ↗", google.href, "discovery"),
+  );
   return element;
 }
-
 function renderCatalog() {
-  const title = search.value.trim().toLocaleLowerCase();
-  const matches = movies.filter((movie) =>
-    (!provider.value || provider.value === (movie.youtubeId ? 'YouTube' : movie.publisher)) &&
-    [movie.title, movie.language, movie.year, movie.publisher].join(' ').toLocaleLowerCase().includes(title)
-  );
-
-  $('movie-list').replaceChildren(...matches.map((movie) => card({
-    ...movie,
-    providers: [movie.youtubeId ? 'YouTube · ' + movie.publisher : movie.publisher + ' · Free with ads'],
-    image: movie.youtubeId ? 'https://i.ytimg.com/vi/' + movie.youtubeId + '/hqdefault.jpg' : null,
-  })));
-  $('results-status').textContent = matches.length + (matches.length === 1 ? ' title' : ' titles');
-  $('empty').hidden = matches.length > 0;
-  $('google').hidden = title.length === 0;
-  if (title) {
-    const url = new URL('https://www.google.com/search');
-    url.searchParams.set('q', search.value.trim() + ' watch full movie free India official streaming');
-    $('google').href = url.href;
-  }
-}
-
-async function tmdb(path, params, signal) {
-  const url = new URL('https://api.themoviedb.org/3' + path);
-  url.search = new URLSearchParams(params).toString();
-  const result = await fetch(url, {
-    headers: { Authorization: 'Bearer ' + token },
-    signal,
-  });
-  if (result.status === 401) throw new Error('Check your TMDB API Read Access Token and reconnect.');
-  if (result.status === 429) throw new Error('TMDB is receiving too many requests. Try again shortly.');
-  if (!result.ok) throw new Error('Could not load live listings. Try again.');
-  return result.json();
-}
-
-async function freeListing(movie, signal) {
-  const data = await tmdb('/movie/' + movie.id + '/watch/providers', {}, signal);
-  const india = data.results?.IN;
-  const providers = [...new Set([
-    ...(india?.free || []).map((source) => source.provider_name + ' · Free'),
-    ...(india?.ads || []).map((source) => source.provider_name + ' · Free with ads'),
-  ])];
-  if (!providers.length || !india?.link) return null;
-  const link = new URL(india.link);
-  if (link.protocol !== 'https:' || !['www.themoviedb.org', 'themoviedb.org'].includes(link.hostname)) return null;
-  return {
-    title: movie.title,
-    year: movie.release_date?.slice(0, 4),
-    poster: true,
-    image: movie.poster_path ? 'https://image.tmdb.org/t/p/w342' + movie.poster_path : null,
-    providers,
-    listing: link.href,
-  };
-}
-
-async function renderLive(page = 1) {
-  liveRequest?.abort();
-  $('more').hidden = true;
-  if (page === 1) $('live-list').replaceChildren();
-  $('credits').hidden = !token;
-  $('disconnect').hidden = !token;
-  if (!token) {
-    $('live-status').textContent = 'Connect TMDB to browse more providers. The movies above work without an API token.';
+  if (player.open) {
+    deferredRender = true;
     return;
   }
-  const request = new AbortController();
-  liveRequest = request;
-  $('live-status').textContent = 'Loading free viewing options…';
-
-  try {
-    const query = search.value.trim();
-    const data = query
-      ? await tmdb('/search/movie', { query, page, include_adult: false, region: 'IN' }, request.signal)
-      : await tmdb('/discover/movie', {
-        watch_region: 'IN', with_watch_monetization_types: 'free|ads',
-        include_adult: false, sort_by: 'popularity.desc', page,
-      }, request.signal);
-
-    const listings = [];
-    for (let index = 0; index < data.results.length; index += 5) {
-      const batch = await Promise.all(data.results.slice(index, index + 5).map((movie) => freeListing(movie, request.signal)));
-      listings.push(...batch.filter(Boolean));
-    }
-    if (request.signal.aborted) return;
-
-    $('live-list').append(...listings.map(card));
-    livePage = page;
-    const count = $('live-list').children.length;
-    $('live-status').textContent = count
-      ? count + (count === 1 ? ' matching title loaded.' : ' matching titles loaded.')
-      : 'No free viewing options found on the pages checked.';
-    $('more').textContent = 'Load more';
-    $('more').hidden = page >= Math.min(data.total_pages, 500);
-  } catch (error) {
-    if (request.signal.aborted) return;
-    $('live-status').textContent = error.message;
-    livePage = page - 1;
-    $('more').textContent = 'Retry';
-    $('more').hidden = false;
+  const merged = mergeMovies(movies, live);
+  const selected = provider.value;
+  const names = [
+    ...new Set(
+      [
+        "YouTube",
+        "JioHotstar",
+        "Amazon MX Player",
+        ...merged.flatMap((movie) =>
+          movie.options.map((option) => option.provider),
+        ),
+        selected,
+      ].filter(Boolean),
+    ),
+  ].sort();
+  provider.replaceChildren(
+    new Option("All providers", ""),
+    ...names.map((name) => new Option(name, name)),
+  );
+  provider.value = selected;
+  const matches = merged.filter((movie) =>
+    matchesMovie(movie, search.value, provider.value),
+  );
+  $("movie-list").replaceChildren(...matches.map(card));
+  $("results-status").textContent =
+    matches.length +
+    (matches.length === 1 ? " confirmed free title" : " confirmed free titles");
+  $("empty").hidden = matches.length > 0;
+  $("empty").textContent =
+    "No confirmed free option in the catalog or pages checked. Try another title/provider, or load more live results.";
+  const unavailable = unavailableMovies.filter(
+    (movie) =>
+      search.value.trim() &&
+      normalize(`${movie.title} ${movie.year}`).includes(
+        normalize(search.value),
+      ),
+  );
+  $("withdrawn").textContent = unavailable
+    .map((movie) => `${movie.title} (${movie.year}): ${movie.reason}`)
+    .join(" ");
+  $("withdrawn").hidden = !unavailable.length;
+  $("google").hidden = !search.value.trim();
+  if (search.value.trim()) {
+    const url = new URL("https://www.google.com/search");
+    url.searchParams.set(
+      "q",
+      search.value.trim() + " full movie free India official",
+    );
+    $("google").href = url.href;
   }
 }
-
-search.addEventListener('input', () => {
-  renderCatalog();
-  liveRequest?.abort();
-  $('more').hidden = true;
+player.addEventListener("close", () => {
+  if (deferredRender) {
+    deferredRender = false;
+    const id =
+      document.activeElement?.closest("[data-movie-id]")?.dataset.movieId;
+    renderCatalog();
+    if (id)
+      [...document.querySelectorAll("[data-movie-id]")]
+        .find((item) => item.dataset.movieId === id)
+        ?.querySelector("button")
+        ?.focus({ preventScroll: true });
+  }
+});
+function connectionUi() {
+  $("disconnect").hidden = !token;
+  $("storage-note").textContent = storageAvailable
+    ? "Stored only in this tab’s session; sent only to TMDB."
+    : "Session storage is blocked. The token stays in memory until refresh.";
+}
+function resetLive() {
+  request?.abort();
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => renderLive(), 350);
+  live = [];
+  livePage = 0;
+  liveHasMore = false;
+  failedPages.clear();
+  retryPage = null;
+  partialPage = null;
+  busy = false;
+  $("more").hidden = true;
+  $("retry-live").hidden = true;
+  $("movie-list").removeAttribute("aria-busy");
+  renderCatalog();
+}
+async function renderLive(page = 1) {
+  request?.abort();
+  $("more").hidden = true;
+  $("retry-live").hidden = true;
+  connectionUi();
+  if (!client) {
+    $("live-status").textContent =
+      "Live listings are not connected. Starter films work without API setup. Connect a TMDB token for additional India listings.";
+    return;
+  }
+  const controller = new AbortController();
+  request = controller;
+  const selected = provider.value;
+  const query = search.value;
+  busy = true;
+  $("movie-list").setAttribute("aria-busy", "true");
+  $("live-status").textContent =
+    "Checking full-film free and ad-supported offers in India…";
+  try {
+    const result = await client.page({
+      query,
+      provider: selected,
+      page,
+      signal: controller.signal,
+    });
+    if (controller.signal.aborted) return;
+    live = mergeMovies(live, result.movies);
+    if (page >= livePage) liveHasMore = result.hasMore;
+    livePage = Math.max(livePage, page);
+    if (retryPage === page) retryPage = null;
+    if (result.unavailable) failedPages.add(page);
+    else failedPages.delete(page);
+    partialPage = failedPages.size ? Math.min(...failedPages) : null;
+    renderCatalog();
+    const count = live.filter((movie) =>
+      matchesMovie(movie, query, selected),
+    ).length;
+    $("live-status").textContent =
+      `${count} confirmed live ${count === 1 ? "title" : "titles"} loaded. ${result.unconfirmed ? `${result.unconfirmed} checked titles had no confirmed free India offer. ` : ""}${failedPages.size ? `Availability checks on ${failedPages.size} page(s) are temporarily unavailable. Retry unavailable checks. ` : ""}${liveHasMore ? "Load more to check the next page." : "All returned pages checked."}`;
+    $("more").textContent = retryPage ? "Retry live listings" : "Load more";
+    $("more").hidden = !retryPage && !liveHasMore;
+    $("retry-live").hidden = !partialPage;
+  } catch (error) {
+    if (controller.signal.aborted) return;
+    $("live-status").textContent =
+      error.name === "TimeoutError"
+        ? "TMDB timed out. Starter films and previously loaded results are still available. Retry this page."
+        : /token|rate limit|TMDB/.test(error.message)
+          ? error.message
+          : "Live listings are temporarily unavailable. Check your network and retry. Starter films remain available.";
+    retryPage = page;
+    $("more").textContent = "Retry live listings";
+    $("more").hidden = false;
+  } finally {
+    if (!controller.signal.aborted) {
+      busy = false;
+      $("movie-list").removeAttribute("aria-busy");
+    }
+  }
+}
+search.addEventListener("input", () => {
+  resetLive();
+  if (client) {
+    $("live-status").textContent = "Waiting to search live India listings…";
+    searchTimer = setTimeout(() => renderLive(), 350);
+  } else renderLive();
 });
-provider.addEventListener('change', renderCatalog);
-$('connect').addEventListener('submit', (event) => {
+provider.addEventListener("change", () => {
+  resetLive();
+  renderLive();
+});
+$("connect").addEventListener("submit", (event) => {
   event.preventDefault();
-  token = $('token').value.trim();
+  token = $("token").value.trim();
   if (!token) return;
-  sessionStorage.setItem(sessionKey, token);
-  $('token').value = '';
+  try {
+    sessionStorage.setItem(sessionKey, token);
+  } catch {
+    storageAvailable = false;
+  }
+  $("token").value = "";
+  client = new TmdbClient(token);
+  resetLive();
   renderLive();
 });
-$('disconnect').addEventListener('click', () => {
-  token = '';
-  sessionStorage.removeItem(sessionKey);
+$("disconnect").addEventListener("click", () => {
+  token = "";
+  client = null;
+  try {
+    sessionStorage.removeItem(sessionKey);
+  } catch {
+    /* Memory state is cleared too. */
+  }
+  resetLive();
   renderLive();
 });
-$('more').addEventListener('click', () => renderLive(livePage + 1));
-
+$("more").addEventListener("click", () => {
+  if (!busy) renderLive(retryPage || livePage + 1);
+});
+$("retry-live").addEventListener("click", () => {
+  if (!busy && partialPage) {
+    client.cache.clear();
+    renderLive(partialPage);
+  }
+});
 renderCatalog();
 renderLive();
