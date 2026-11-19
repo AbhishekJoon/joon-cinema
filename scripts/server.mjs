@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
-const publicFiles = new Set([
+export const publicFiles = new Set([
   "index.html",
   "infopage.html",
   "netflix.css",
@@ -23,7 +23,7 @@ const publicFiles = new Set([
   "data/catalog.json",
   "data/import-report.json",
 ]);
-const types = {
+export const types = {
   ".json": "application/json; charset=utf-8",
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",

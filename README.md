@@ -159,10 +159,26 @@ No production build command exists for this static stack. Lint checks formatting
 
 Chrome must be installed (`npx playwright install chrome` if needed). Tests start their own server on **8011**, separate from the dev server on **8000**. Synthetic datasets, screenshots and traces remain in ignored test/verification output. `test:live` separately attempts actual official Sintel playback and the title-specific Sarfira JioHotstar page. A successful external page does not verify provider account entitlement or full playback. On 17 November 2026, real Chrome playback succeeded for official Sintel and The Cranes Are Flying uploads: the media clock advanced, and the new Mosfilm feature reported a complete 5,781.7-second video. Closing removed the iframe. The external Sarfira link rendered the correct JioHotstar title page. Authenticated API imports need a live check with local keys; physical India devices and all provider entitlements are not tested.
 
-## Deploy
+## Cloudflare deployment
 
-Publish the repository root to a static host. **No build command or runtime environment variables** are required for the saved catalog. Include `data/catalog.json`, `data/import-report.json` and the HTML/CSS/JS/assets, excluding `.env*`, local review output, tests and dependencies. The included Node server is for local development and uses a public-file allowlist.
+The current site is deployed at **https://movies.abhishekjoon.com/** using Cloudflare Workers Static Assets. The Cloudflare project name is **streaming-and-social-media** (display name: Streaming and Social Media). The custom domain is attached to the existing abhishekjoon.com zone. The site retains its current email demo; Supabase authentication and account-synced Continue Watching are deferred.
 
-For GitHub Pages, push the review branch and, when ready to publish, select the intended branch and **root folder** in repository **Settings > Pages**. Relative paths support `/Netflix-Clone/watch-free.html`. This work does not publish the site or merge to main. After an import, commit the generated public JSON and deploy again. Keep source/API credentials local or in a private CI secret store.
+No framework or production runtime dependencies are required. The site remains static HTML/CSS/JavaScript. Cloudflare serves the assets directly; the small worker.mjs fallback maps the root URL to index.html and serves missing paths through the asset binding. Origin referrers are retained for YouTube embeds. Worker logs/traces are enabled with sampling and query-string redaction.
 
-YouTube embeds require HTTP(S) and an origin referrer; do not configure the host to remove every referrer (YouTube may reject an unidentified embed with error 153). The homepage's Bootstrap CDN dependency is unchanged. A restrictive Content Security Policy must permit the existing YouTube frames/scripts/images and optional TMDB API requests.
+Deployment settings live in cloudflare-deploy.json. To prepare the same public-file package locally:
+
+```powershell
+npm.cmd run deploy:package
+```
+
+This writes an ignored .cloudflare/site/ directory and a hash manifest. The package uses the development server's explicit public-file allowlist plus image assets. Credentials, Git files, source/import manifests, README, tests, review output and node_modules are excluded. Temporary upload session/completion tokens also stay in the ignored .cloudflare folder.
+
+For future terminal deployments, configure CLOUDFLARE_API_TOKEN privately in .env.local or your shell with access to this Worker and its DNS zone, then run:
+
+```powershell
+npm.cmd run deploy:cloudflare
+```
+
+The command packages the site, uploads changed assets, deploys the Worker and attaches the custom domain. It refuses to take a hostname already attached to another Worker. Initial deployment used the connected Cloudflare account; no account API token was copied into this repository. Never put a Cloudflare token in browser code or Git. Catalog API keys are still needed only for a bulk catalog import, not to browse the deployed snapshot.
+
+After a catalog import, redeploy to publish the refreshed public JSON. YouTube embeds require HTTP(S) and an origin referrer; stripping every referrer can cause YouTube error 153. The homepage's Bootstrap CDN dependency is unchanged. A restrictive Content Security Policy must permit the existing YouTube frames/scripts/images and optional TMDB API requests.
