@@ -29,7 +29,7 @@ a {
 }
 .brand img {
   display: block;
-  width: var(--logo-width);
+  width: 36px;
   height: auto;
 }
 .browse-nav {

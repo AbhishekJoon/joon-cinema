@@ -16,14 +16,14 @@ test.beforeEach(async ({ page }) => {
     }),
   );
 });
-test("original landing to email sign-in to catalog, refresh and sign-out", async ({
+test("custom homepage to email sign-in to catalog, refresh and sign-out", async ({
   page,
 }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Unlimited movies/ }),
+    page.getByRole("heading", { name: /Tonight calls/ }),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Watch Free", exact: true }),
@@ -94,7 +94,7 @@ test("blocked session storage leaves an honest sign-in message", async ({
   );
   await expect(page).toHaveURL(/infopage.html/);
 });
-test("Netflix sign-in and browse layout fit phones and desktop", async ({
+test("Custom homepage, sign-in and browse layout fit phones and desktop", async ({
   page,
 }) => {
   for (const width of [320, 390, 768, 1024, 1440]) {
@@ -105,8 +105,10 @@ test("Netflix sign-in and browse layout fit phones and desktop", async ({
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    const landingNav = await page.locator(".upper-box .navbar").boundingBox();
-    const landingContent = await page.locator(".middle-box").boundingBox();
+    const landingNav = await page
+      .locator(".home-header .page-shell")
+      .boundingBox();
+    const landingContent = await page.locator(".home-collection").boundingBox();
     expect(Math.abs(landingNav.x - landingContent.x)).toBeLessThan(2);
     const homeEmail = await page
       .locator("[data-email-entry]")
@@ -125,9 +127,6 @@ test("Netflix sign-in and browse layout fit phones and desktop", async ({
       expect(Math.abs(homeEmail.x - homeButton.x)).toBeLessThan(2);
       expect(Math.abs(homeEmail.width - homeButton.width)).toBeLessThan(2);
     }
-    const signInColor = await page
-      .locator("#navbuttonbr")
-      .evaluate((el) => getComputedStyle(el).backgroundColor);
     await page.screenshot({
       path: "test-results/home-" + width + ".png",
       fullPage: true,
@@ -138,10 +137,6 @@ test("Netflix sign-in and browse layout fit phones and desktop", async ({
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    const continueColor = await page
-      .getByRole("button", { name: "Continue", exact: true })
-      .evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(continueColor).toBe(signInColor);
     const emailField = await page
       .getByLabel("Email address", { exact: true })
       .boundingBox();
@@ -186,4 +181,38 @@ test("Netflix sign-in and browse layout fit phones and desktop", async ({
     });
     await page.evaluate(() => sessionStorage.clear());
   }
+});
+
+test("custom branding and film picks retain the chosen title through sign-in", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle(/Joon Cinema/);
+  await expect(
+    page.getByRole("heading", { name: /Tonight calls/ }),
+  ).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(
+    /Netflix|membership|Cancel at any time|Download your shows/,
+  );
+  await expect(page.locator(".pick-card")).toHaveCount(4);
+  await page
+    .getByRole("link", {
+      name: "Explore Sintel, our spotlight film",
+      exact: true,
+    })
+    .click();
+  await expect(page).toHaveURL(/infopage.html\?movie=Sintel$/);
+  await page
+    .getByLabel("Email address", { exact: true })
+    .fill("viewer@example.invalid");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page).toHaveURL(/watch-free.html\?movie=Sintel$/);
+  await expect(page.getByRole("searchbox")).toHaveValue("Sintel");
+  await expect(page.locator(".movie")).toHaveCount(1);
+  await expect(
+    page.getByRole("heading", { name: "Sintel", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Joon Cinema home", exact: true }),
+  ).toBeVisible();
 });

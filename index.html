@@ -3,193 +3,303 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Netflix India-Watch Shows Online, Watch Movies Online</title>
-    <link rel="icon" href="./images/upperlogo.png" />
-
-    <script type="module" src="landing.js"></script>
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
-      crossorigin="anonymous"
+    <meta
+      name="description"
+      content="Find your next great film with Joon Cinema. Discover complete films from official channels and free streaming providers, starting in India."
     />
+    <meta name="theme-color" content="#111310" />
+    <title>Joon Cinema - A good film changes the evening</title>
+    <link rel="icon" type="image/svg+xml" href="images/joon-cinema-mark.svg" />
     <link rel="stylesheet" href="theme.css" />
-    <link rel="stylesheet" href="netflix.css" />
-    <link rel="stylesheet" href="account.css" />
+    <link rel="stylesheet" href="home.css" />
+    <script type="module" src="landing.js"></script>
   </head>
-  <body>
-    <div class="upper-box">
-      <div class="navbar">
-        <div class="navbar1">
-          <img id="logo-img" src="./images/Logo.png" alt="Netflix" />
-        </div>
-        <div class="navbar2">
-          <!-- <select class="form-select form-select-sm navselect" style="background:transparent; color:white;" aria-label="Small select example">
-                    <option selected>English</option>
-                    <option value="1">Spanish</option>
-                    <option value="2">French</option>
-                    <option value="3">German</option>
-                </select> -->
-          <select class="navselect" aria-label="Display language">
-            <option selected>English</option>
-            <option value="1">Spanish</option>
-            <option value="2">French</option>
-            <option value="3">German</option>
-          </select>
-          <a
-            class="btn btn-danger navbutton"
-            id="navbuttonbr"
-            href="infopage.html"
-            >Sign In</a
-          >
-        </div>
+  <body class="home-page">
+    <a class="home-skip" href="#main">Skip to content</a>
+    <header class="home-header">
+      <div class="page-shell">
+        <a class="site-brand" href="index.html" aria-label="Joon Cinema home"
+          ><img
+            src="images/joon-cinema-mark.svg"
+            alt=""
+            width="36"
+            height="36"
+          /><span>joon<span class="brand-caption">CINEMA</span></span></a
+        >
+        <nav aria-label="Main navigation">
+          <a href="#collection">The collection</a
+          ><a href="#how-it-works">How it works</a>
+        </nav>
+        <a id="navbuttonbr" class="home-sign-in" href="infopage.html"
+          >Sign In <span aria-hidden="true">&#8599;</span></a
+        >
       </div>
-
-      <div class="front">
-        <h1 class="hclass hch1" style="color: white">
-          <b
-            >Unlimited movies,<br />
-            shows, and more</b
-          >
-        </h1>
-
-        <h4 class="hclass hch4" style="color: white">
-          Starts at <img src="./logo/Rupee.png" />149. Cancel at any time.
-        </h4>
-        <p class="hclass hcp" style="color: white">
-          Ready to watch? Enter your email to create or restart your membership.
+    </header>
+    <main id="main">
+      <section class="home-hero page-shell" aria-labelledby="home-title">
+        <div class="hero-copy">
+          <p class="home-eyebrow">
+            <span class="status-dot" aria-hidden="true"></span> A SMALL
+            COLLECTION. A WORLD OF STORIES.
+          </p>
+          <h1 id="home-title">Tonight calls<br />for <em>a good film.</em></h1>
+          <p class="hero-intro">
+            An unexpected adventure. A rediscovered classic. Something that
+            stays with you after the credits.
+          </p>
+          <p class="hero-description">
+            Find complete films from official channels and free streaming
+            services, all in one thoughtfully curated collection.
+          </p>
+          <div class="hero-links">
+            <a class="home-primary" data-catalog-link href="infopage.html"
+              >Find a film <span aria-hidden="true">&#8594;</span></a
+            ><a class="home-text-link" href="#collection"
+              >A few good places to start
+              <span aria-hidden="true">&#8600;</span></a
+            >
+          </div>
+          <div class="hero-footnote">
+            <span>FREE TO WATCH</span><span>ADS ON SOME SERVICES</span
+            ><span>INDIA FIRST</span>
+          </div>
+        </div>
+        <a
+          class="spotlight"
+          href="infopage.html?movie=Sintel"
+          data-catalog-link
+          data-film="Sintel"
+          aria-label="Explore Sintel, our spotlight film"
+        >
+          <div class="spotlight-image">
+            <img
+              src="https://i.ytimg.com/vi/eRsGyueVLvQ/hqdefault.jpg"
+              alt="Sintel, a young traveller on a journey to find her dragon"
+              width="1280"
+              height="720"
+              fetchpriority="high"
+            /><span class="spotlight-label">THE EVENING PICK</span
+            ><span class="spotlight-icon" aria-hidden="true">&#8599;</span>
+          </div>
+          <div class="spotlight-caption">
+            <div>
+              <p>BIG FEELINGS. SMALL FILM.</p>
+              <h2>Sintel</h2>
+              <span>2010 &middot; Fantasy &middot; 15 min</span>
+            </div>
+            <span class="spotlight-credit">An open film<br />by Blender.</span>
+          </div>
+        </a>
+      </section>
+      <div class="collection-note page-shell">
+        <span class="note-icon" aria-hidden="true">&#10035;</span>
+        <p>
+          Cinema is everywhere.<br class="mobile-break" />
+          The good stuff deserves to be found.
         </p>
-
-        <div class="restart hclass">
+        <a href="#how-it-works"
+          >Official sources. Always. <span aria-hidden="true">&#8599;</span></a
+        >
+      </div>
+      <section
+        class="home-collection page-shell"
+        id="collection"
+        aria-labelledby="collection-title"
+      >
+        <div class="home-section-heading">
+          <div>
+            <p class="home-eyebrow">TAKE YOUR PICK</p>
+            <h2 id="collection-title">
+              Different worlds.<br class="mobile-break" />
+              Same great escape.
+            </h2>
+          </div>
+          <a class="home-text-link" data-catalog-link href="infopage.html"
+            >Explore the collection <span aria-hidden="true">&#8599;</span></a
+          >
+        </div>
+        <div class="home-picks" id="home-picks">
+          <a
+            class="pick-card"
+            href="infopage.html?movie=Phir%20Hera%20Pheri"
+            data-catalog-link
+            data-film="Phir Hera Pheri"
+            ><div class="pick-image">
+              <img
+                src="https://i.ytimg.com/vi/Us6pVG4NK8Q/hqdefault.jpg"
+                alt="Phir Hera Pheri, an official Shemaroo Movies film"
+                width="480"
+                height="360"
+                loading="lazy"
+              /><span>01 / COMEDY</span>
+            </div>
+            <div class="pick-title">
+              <h3>Phir Hera Pheri</h3>
+              <span aria-hidden="true">&#8599;</span>
+            </div>
+            <p>2006 &middot; Hindi &middot; Full feature</p></a
+          >
+          <a
+            class="pick-card"
+            href="infopage.html?movie=The%20Cranes%20Are%20Flying"
+            data-catalog-link
+            data-film="The Cranes Are Flying"
+            ><div class="pick-image">
+              <img
+                src="https://i.ytimg.com/vi/2rINnJat-5k/hqdefault.jpg"
+                alt="The Cranes Are Flying, a classic from official Mosfilm"
+                width="480"
+                height="360"
+                loading="lazy"
+              /><span>02 / CLASSIC CINEMA</span>
+            </div>
+            <div class="pick-title">
+              <h3>The Cranes Are Flying</h3>
+              <span aria-hidden="true">&#8599;</span>
+            </div>
+            <p>1957 &middot; Russian &middot; 96 min</p></a
+          >
+          <a
+            class="pick-card"
+            href="infopage.html?movie=Big%20Buck%20Bunny"
+            data-catalog-link
+            data-film="Big Buck Bunny"
+            ><div class="pick-image">
+              <img
+                src="https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg"
+                alt="Big Buck Bunny, an animated open film from Blender"
+                width="480"
+                height="360"
+                loading="lazy"
+              /><span>03 / A LITTLE JOY</span>
+            </div>
+            <div class="pick-title">
+              <h3>Big Buck Bunny</h3>
+              <span aria-hidden="true">&#8599;</span>
+            </div>
+            <p>2008 &middot; Animation &middot; Complete short</p></a
+          >
+          <a
+            class="pick-card"
+            href="infopage.html?movie=Sprite%20Fright"
+            data-catalog-link
+            data-film="Sprite Fright"
+            ><div class="pick-image">
+              <img
+                src="https://i.ytimg.com/vi/_cMxraX_5RE/hqdefault.jpg"
+                alt="Sprite Fright, a woodland horror comedy from Blender Studio"
+                width="480"
+                height="360"
+                loading="lazy"
+              /><span>04 / EXPECT THE UNEXPECTED</span>
+            </div>
+            <div class="pick-title">
+              <h3>Sprite Fright</h3>
+              <span aria-hidden="true">&#8599;</span>
+            </div>
+            <p>2021 &middot; English &middot; 10 min</p></a
+          >
+        </div>
+        <p class="collection-availability">
+          These are real films from the catalog. Viewing options are checked for
+          India; providers control availability and may show ads.
+        </p>
+      </section>
+      <section
+        class="home-how page-shell"
+        id="how-it-works"
+        aria-labelledby="how-title"
+      >
+        <div class="how-intro">
+          <p class="home-eyebrow">LESS BETWEEN YOU AND THE FILM</p>
+          <h2 id="how-title">
+            Pick a story.<br /><em>Make an evening of it.</em>
+          </h2>
+          <p>
+            No subscription to Joon Cinema. Just a place to discover what is
+            already free to watch.
+          </p>
+        </div>
+        <div class="how-steps">
+          <article>
+            <span>01</span>
+            <div>
+              <h3>Follow your curiosity</h3>
+              <p>
+                Search the full collection. Filter by language, country of
+                production, or your preferred provider.
+              </p>
+            </div>
+          </article>
+          <article>
+            <span>02</span>
+            <div>
+              <h3>Know where you are watching</h3>
+              <p>
+                Official YouTube uploads play here when embedding is allowed.
+                Other providers open on their own viewing pages.
+              </p>
+            </div>
+          </article>
+          <article>
+            <span>03</span>
+            <div>
+              <h3>Settle in</h3>
+              <p>
+                Enjoy a complete film with normal playback controls. Close the
+                player and return to the collection right where you left it.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="home-entry page-shell" aria-labelledby="entry-title">
+        <div>
+          <p class="home-eyebrow">THE NEXT SCENE IS YOURS</p>
+          <h2 id="entry-title">Something good<br />is waiting.</h2>
+        </div>
+        <div class="entry-form">
+          <p>Open the collection with your email.</p>
           <form data-email-entry>
-            <input
+            <label class="visually-hidden" for="home-email">Email address</label
+            ><input
+              id="home-email"
               type="email"
               name="email"
-              class="mailinput"
-              placeholder="Email address"
-              aria-label="Email address"
+              placeholder="Your email address"
               autocomplete="email"
               required
-            />
-            <button type="submit" class="btn btn-danger navbutton mailbtn">
-              <b>Get Started</b><img src="./logo/Right arrow.png" />
+              maxlength="254"
+            /><button type="submit">
+              Explore <span aria-hidden="true">&#8594;</span>
             </button>
           </form>
+          <p class="entry-note">
+            Demo browsing session only. Your email stays in this tab; no account
+            is created.
+          </p>
         </div>
-      </div>
-    </div>
-
-    <div class="nav2"></div>
-    <div class="middle-box">
-      <div class="Tranding-now">
-        <h2><b id="tranding">Trending Now</b></h2>
-        <div class="cards">
-          <div class="card" id="ca">
-            <img
-              src="./images/Stranger Things.jpg"
-              class="rounded float-start"
-            />
-          </div>
-          <div class="card" id="cb">
-            <img src="./images/Dark.jpg" class="rounded float-start" />
-          </div>
-          <div class="card" id="cc">
-            <img src="./images/Wednesday.jpeg" class="rounded float-start" />
-          </div>
-          <div class="card" id="cd">
-            <img src="./images/from.jpeg" class="rounded float-start" />
-          </div>
-          <div class="card" id="ce">
-            <img src="./images/Money Heist.jpg" class="rounded float-start" />
-          </div>
-          <div class="card" id="cf">
-            <img src="./images/Squid Game.jpeg" class="rounded float-start" />
-          </div>
-        </div>
-      </div>
-
-      <div class="options">
-        <div class="option-heading">
-          <h2><b>More reasons to join</b></h2>
-        </div>
-        <div class="option-box">
-          <div class="option">
-            <h3><b>Enjoy on your TV</b></h3>
-            <p>
-              Watch on smart TVs, PlayStation, Xbox, Chromecast, Apple TV,
-              Blu-ray players <br />
-              and more.
-            </p>
-            <img class="optopn-image im-d" src="./images/moniter.png" />
-          </div>
-
-          <div class="option">
-            <h3><b>Download your shows to watch offline</b></h3>
-            <p>
-              Save your favourites easily and always have something to watch
-            </p>
-            <img class="optopn-image im-d" src="./images/dowenloas logo.png" />
-          </div>
-
-          <div class="option l1">
-            <h3><b>Watch everywhere</b></h3>
-            <p>
-              Stream unlimited movies and TV shows on your phone, tablet,
-              laptop, and TV
-            </p>
-            <img class="optopn-image" src="./images/Fire creaker.png" />
-          </div>
-
-          <div class="option l2">
-            <h3><b>Create profiles for kids</b></h3>
-            <p>
-              Send kids on adventures with their favourite characters in a space
-              made just for them — free with your membership.
-            </p>
-            <img class="optopn-image im-d" src="./images/smili face.png" />
-          </div>
-        </div>
-      </div>
-
-      <div class="Frequently-asked">
-        <h2><b>Frequently Asked Questions</b></h2>
-        <div class="asked">
-          <button type="button" class="btn1"><h3>What is Netflix?</h3></button>
-          <button type="button" class="btn1">
-            <h3>How much does Netflix cost?</h3>
-          </button>
-          <button type="button" class="btn1">
-            <h3>Where can I watch?</h3>
-          </button>
-          <button type="button" class="btn1"><h3>How do I cancel?</h3></button>
-          <button type="button" class="btn1">
-            <h3>What can I watch on Netflix?</h3>
-          </button>
-          <button type="button" class="btn1">
-            <h3>Is Netflix good for Kids?</h3>
-          </button>
-        </div>
-      </div>
-
-      <div class="readyto">
-        <h5 class="radytotxt">
-          Ready to watch? Enter your email to create or restart your membership
-        </h5>
-        <form data-email-entry>
-          <input
-            type="email"
-            name="email"
-            class="mailinput readytoinput"
-            placeholder="Email address"
-            aria-label="Email address"
-            autocomplete="email"
-            required
-          />
-          <button type="submit" class="btn btn-danger readytobtn">
-            <b>Get Started</b><img src="./logo/Right arrow.png" />
-          </button>
-        </form>
-      </div>
-    </div>
+      </section>
+    </main>
+    <footer class="home-footer page-shell">
+      <a class="site-brand" href="index.html" aria-label="Joon Cinema home"
+        ><img
+          src="images/joon-cinema-mark.svg"
+          alt=""
+          width="36"
+          height="36"
+        /><span>joon<span class="brand-caption">CINEMA</span></span></a
+      >
+      <p>
+        An independent film discovery project by Abhishek Joon.<br />Films
+        belong to their creators and respective rights holders.
+      </p>
+      <a
+        href="https://abhishekjoon.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Meet the maker <span aria-hidden="true">&#8599;</span></a
+      >
+    </footer>
   </body>
 </html>

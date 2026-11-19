@@ -1,8 +1,8 @@
 .sign-in-body {
   min-height: 100vh;
   background:
-    linear-gradient(#0b0b0f9c, #0b0b0fe0),
-    url("images/Gemini_1.png") center / cover fixed;
+    radial-gradient(ellipse at 20% 0%, #e9cf8814, transparent 55%),
+    linear-gradient(135deg, #192015, #0b0b0f 70%);
 }
 .sign-in-body .infonav {
   min-height: 92px;
@@ -12,7 +12,7 @@
 }
 .sign-in-body .infonav img {
   display: block;
-  width: var(--logo-width);
+  width: 36px;
   height: auto;
   padding: 0;
 }

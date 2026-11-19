@@ -21,6 +21,10 @@ if (profile) {
 }
 $("sign-out").addEventListener("click", signOut);
 const search = $("search");
+search.value = (new URLSearchParams(location.search).get("movie") || "").slice(
+  0,
+  200,
+);
 const provider = $("provider");
 const player = $("player");
 const viewingCountry = $("viewing-country");

@@ -6,7 +6,8 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 export const publicFiles = new Set([
   "index.html",
   "infopage.html",
-  "netflix.css",
+  "home.css",
+  "images/joon-cinema-mark.svg",
   "watch-free.html",
   "watch-free.css",
   "watch-free.js",
@@ -89,6 +90,6 @@ if (
     process.exitCode = 1;
   });
   server.listen(port, host, () =>
-    console.log(`Netflix-Clone: http://${host}:${port} (Ctrl+C to stop)`),
+    console.log(`Joon Cinema: http://${host}:${port} (Ctrl+C to stop)`),
   );
 }

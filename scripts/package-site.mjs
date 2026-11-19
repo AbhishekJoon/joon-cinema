@@ -1,10 +1,4 @@
-import {
-  copyFile,
-  mkdir,
-  readdir,
-  readFile,
-  writeFile,
-} from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,18 +6,6 @@ import { publicFiles, types } from "./server.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const target = join(root, ".cloudflare");
 const paths = [...publicFiles];
-for (const directory of ["images", "logo", "assets"]) {
-  let entries;
-  try {
-    entries = await readdir(join(root, directory), { withFileTypes: true });
-  } catch (error) {
-    if (error.code === "ENOENT") continue;
-    throw error;
-  }
-  for (const entry of entries)
-    if (entry.isFile() && types[extname(entry.name).toLowerCase()])
-      paths.push(directory + "/" + entry.name);
-}
 const manifest = {};
 const files = {};
 let totalBytes = 0;

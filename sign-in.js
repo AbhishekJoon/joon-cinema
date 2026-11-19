@@ -1,5 +1,10 @@
-import { readProfile, readDraftEmail, beginSession } from "./session.js";
-if (readProfile()) location.replace("watch-free.html");
+import {
+  readProfile,
+  readDraftEmail,
+  beginSession,
+  catalogDestination,
+} from "./session.js";
+if (readProfile()) location.replace(catalogDestination());
 const email = document.querySelector("#email");
 const error = document.querySelector("#sign-in-error");
 email.value = readDraftEmail();
@@ -14,7 +19,7 @@ document.querySelector("#email-sign-in").addEventListener("submit", (event) => {
     return;
   }
   email.removeAttribute("aria-invalid");
-  location.assign("watch-free.html");
+  location.assign(catalogDestination());
 });
 email.addEventListener("input", () => {
   error.hidden = true;

@@ -48,7 +48,9 @@ export function requireProfile() {
   const profile = readProfile();
   if (!profile) {
     document.documentElement.dataset.session = "pending";
-    location.replace("infopage.html");
+    location.replace(
+      catalogDestination().replace("watch-free.html", "infopage.html"),
+    );
   } else document.documentElement.dataset.session = "ready";
   return profile;
 }
@@ -61,4 +63,13 @@ export function signOut() {
     /* No stored profile can be read when storage is blocked. */
   }
   location.replace("index.html");
+}
+
+export function catalogDestination(
+  movie = new URLSearchParams(location.search).get("movie") || "",
+) {
+  const title = String(movie).trim().slice(0, 200);
+  return (
+    "watch-free.html" + (title ? "?movie=" + encodeURIComponent(title) : "")
+  );
 }

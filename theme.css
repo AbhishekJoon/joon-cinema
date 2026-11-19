@@ -98,3 +98,39 @@ input::placeholder {
     transition: none !important;
   }
 }
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--color-text);
+  text-decoration: none;
+  flex-shrink: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.07em;
+}
+.site-brand img {
+  width: 36px;
+  height: 36px;
+  display: block;
+  flex-shrink: 0;
+}
+.site-brand .brand-caption {
+  display: block;
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  line-height: 1.9;
+  margin-top: 3px;
+  color: #b5bdab;
+}
+@media (max-width: 600px) {
+  .site-brand {
+    font-size: 24px;
+    gap: 10px;
+  }
+  .site-brand .brand-caption {
+    font-size: 7px;
+  }
+}

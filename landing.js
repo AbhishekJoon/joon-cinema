@@ -1,4 +1,4 @@
-import { readProfile, saveDraftEmail } from "./session.js";
+import { readProfile, saveDraftEmail, catalogDestination } from "./session.js";
 const signIn = document.querySelector("#navbuttonbr");
 if (readProfile()) {
   signIn.href = "watch-free.html";
@@ -10,4 +10,11 @@ for (const form of document.querySelectorAll("[data-email-entry]")) {
     saveDraftEmail(form.querySelector("input").value);
     location.assign("infopage.html");
   });
+}
+
+for (const link of document.querySelectorAll("[data-catalog-link]")) {
+  const destination = catalogDestination(link.dataset.film || "");
+  link.href = readProfile()
+    ? destination
+    : destination.replace("watch-free.html", "infopage.html");
 }

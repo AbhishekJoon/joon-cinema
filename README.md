@@ -1,6 +1,8 @@
-# Netflix Clone - searchable free-film catalog
+# Joon Cinema - searchable free-film catalog
 
-The existing Netflix landing page, email demo sign-in, movie cards and same-tab YouTube player remain in place. The app is static HTML, CSS and JavaScript with a small Node development server, no runtime dependencies and no production build step. `theme.css` shares the red/charcoal palette, button styles and spacing across the home, sign-in and movie screens.
+Joon Cinema is an original film discovery site with an editorial homepage, real picks from the free-film catalog, email demo entry and a same-tab YouTube player. The app is static HTML, CSS and JavaScript with a small Node development server, no runtime dependencies and no production build step. The home, sign-in and catalog share the Joon Cinema wordmark and favicon.
+
+The homepage uses `home.css`; shared branding is in `theme.css`, email entry in `account.css`, and the movie catalog in `watch-free.css`. The copied landing stylesheet and Bootstrap dependency have been removed. Homepage film picks preserve their title through email entry and open the matching catalog results.
 
 ## Run on Windows
 
@@ -19,7 +21,7 @@ $env:PORT='8001'
 npm.cmd run dev
 ```
 
-`HOST` optionally changes the default `127.0.0.1` bind address. Do not open files with `file://`; the site uses JavaScript modules and a JSON catalog. Direct visits to `watch-free.html` go through sign-in if no demo profile exists. This work stays on the `watch-free-catalog` review branch / draft PR #1.
+`HOST` optionally changes the default `127.0.0.1` bind address. Do not open files with `file://`; the site uses JavaScript modules and a JSON catalog. Direct visits to `watch-free.html` go through sign-in if no demo profile exists. Current deployment and homepage work is on the `cloudflare-movies` review branch.
 
 The email flow is a **portfolio demo**, not verified email authentication. It sends no email, asks for no password, and stores a profile only in this tab's session storage. Sign out clears the profile and optional TMDB browser token. A real account system would need a backend or authentication service.
 
@@ -171,7 +173,7 @@ Deployment settings live in cloudflare-deploy.json. To prepare the same public-f
 npm.cmd run deploy:package
 ```
 
-This writes an ignored .cloudflare/site/ directory and a hash manifest. The package uses the development server's explicit public-file allowlist plus image assets. Credentials, Git files, source/import manifests, README, tests, review output and node_modules are excluded. Temporary upload session/completion tokens also stay in the ignored .cloudflare folder.
+This writes an ignored .cloudflare/site/ directory and a hash manifest. The package uses the development server's explicit public-file allowlist, including the custom brand asset. Add any new local public artwork to `publicFiles` in `scripts/server.mjs`. Unused assets from the original clone are excluded. Credentials, Git files, source/import manifests, README, tests, review output and node_modules are excluded. Temporary upload session/completion tokens also stay in the ignored .cloudflare folder.
 
 For future terminal deployments, configure CLOUDFLARE_API_TOKEN privately in .env.local or your shell with access to this Worker and its DNS zone, then run:
 
@@ -181,4 +183,4 @@ npm.cmd run deploy:cloudflare
 
 The command packages the site, uploads changed assets, deploys the Worker and attaches the custom domain. It refuses to take a hostname already attached to another Worker. Initial deployment used the connected Cloudflare account; no account API token was copied into this repository. Never put a Cloudflare token in browser code or Git. Catalog API keys are still needed only for a bulk catalog import, not to browse the deployed snapshot.
 
-After a catalog import, redeploy to publish the refreshed public JSON. YouTube embeds require HTTP(S) and an origin referrer; stripping every referrer can cause YouTube error 153. The homepage's Bootstrap CDN dependency is unchanged. A restrictive Content Security Policy must permit the existing YouTube frames/scripts/images and optional TMDB API requests.
+After a catalog import, redeploy to publish the refreshed public JSON. YouTube embeds require HTTP(S) and an origin referrer; stripping every referrer can cause YouTube error 153. The custom homepage has no Bootstrap CDN dependency. A restrictive Content Security Policy must permit the existing YouTube frames/scripts/images and optional TMDB API requests.
